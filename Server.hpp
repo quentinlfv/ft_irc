@@ -12,7 +12,9 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <poll.h>
-#define PORT "9034"
+#include <vector>
+#define PORT "6667"
+#include "Client.hpp"
 
 class Server
 {
@@ -35,6 +37,7 @@ class Server
         int fd_size;
         int fd_count;
         struct pollfd *pfds;
+        std::vector<Client *> clients;
 
     private :
         std::string _name;

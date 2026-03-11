@@ -15,6 +15,15 @@
 #include <vector>
 #define PORT "6667"
 #include "Client.hpp"
+#include "utils.hpp"
+
+
+typedef struct Message
+{
+    char *prefix;
+    char *command;
+    char **params;
+}Mesage;
 
 class Server
 {
@@ -42,5 +51,7 @@ class Server
     private :
         std::string _name;
 };
+
+Message *parseMessage(char *in_msg);
 
 #endif

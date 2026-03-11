@@ -133,6 +133,7 @@ void Server::handle_new_connection(int listener, int *fd_count,
     socklen_t addrlen;
     int newfd; // Newly accept()ed socket descriptor
     char remoteIP[INET6_ADDRSTRLEN];
+    Client *new_client;
 
     addrlen = sizeof(remoteaddr);
     newfd = accept(listener, (struct sockaddr *)&remoteaddr,
@@ -142,6 +143,9 @@ void Server::handle_new_connection(int listener, int *fd_count,
         perror("accept");
     } else {
         add_to_pfds(pfds, newfd, fd_count, fd_size);
+
+        new_client = new(Client);
+        clients.push_back(new_client);
 
         printf("pollserver: new connection from %s on socket %d\n",
                 inet_ntop2(&remoteaddr, remoteIP, sizeof remoteIP),
@@ -177,6 +181,23 @@ void Server::handle_client_data(int listener, int *fd_count,
         (*pfd_i)--;
 
     } else { // We got some good data from a client
+
+        // parse message into struct Message
+        Message *parsed_msg = parseMessage(buf);
+        printf("command > %s\n", parsed_msg->command);
+        for (int i = 0; parsed_msg->params[i] != NULL; i++) {
+            printf("params %d > %s\n", i, parsed_msg->params[i]);
+        }
+
+        //check if client is accepted in IRC server
+        for (size_t i = 0; i < clients.size(); i++) {
+            if (sender_fd == clients[i]->getFd()) {
+                if (clients[i]->getStateRegister() == false) {
+                    // clients.h
+                }
+            }
+        }
+
         printf("pollserver: recv from fd %d: %.*s", sender_fd,
                 nbytes, buf);
         // Send to everyone!
@@ -215,4 +236,50 @@ void Server::process_connections(int listener, int *fd_count, int *fd_size,
             }
         }
     }
+}
+
+
+Message *parseMessage(char *in_msg)
+{
+    Message *message;
+
+    message = new Message;
+    message->prefix = NULL;
+    message->command = NULL;
+    // int j = 0;
+
+
+
+    printf("buf from recv()[%s]\n", in_msg);
+    char **tmp = ft_split_pattern(in_msg, "\r\n");
+    for (int i = 0; tmp[i] != NULL; i++)
+        printf("tmp %d >%s\n", i, tmp[i]);
+    // for (int i = 0; in_msg[i]; i++)
+    // {
+    //     if (in_msg[i] == ' ' && message->command == NULL) {
+    //         message->command = ft_substr(in_msg, j, (i - j));
+    //         j = i;
+    //     }
+    // }
+    //     message->params = ft_split(in_msg + j, ' ');
+    // printf("command > %s\n", message->command);
+    // for (int i = 0; message->params[i] != NULL; i++) {
+    //     printf("params %d > %s\n", i, message->params[i]);
+    // }
+
+    // for (int i = 0; message->params[i] != NULL; i++)
+    // {
+    //     if (message->params[i][0] == ':') {
+    //     char *tmp = NULL;
+    //         for (int k = i; message->params[k] != NULL; k++) {
+    //             tmp = ft_strjoin_irc(tmp, message->params[k]);
+    //        }
+    //        for (int k = i; message->params[k] != NULL; k++) {
+    //             free(message->params[k]);
+    //             message->params[k] = NULL;
+    //        }
+    //        message->params[i] = tmp;
+    //     }
+    // }
+    return (message);   
 }

@@ -1,6 +1,9 @@
 NAME		= irc
 SRCS		= main.cpp \
-			Server.cpp
+			Server.cpp \
+			Client.cpp \
+			utils.cpp
+		
 				
 				
 LIBS		= 

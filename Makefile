@@ -1,9 +1,9 @@
-NAME		= irc
-SRCS		= main.cpp \
+NAME		= ircserv
+SRCS		= Client.cpp \
+			main.cpp \
+			parsing.cpp \
 			Server.cpp \
-			Client.cpp \
 			utils.cpp
-		
 				
 				
 LIBS		= 
@@ -13,13 +13,14 @@ LIB_DIR		= ./lib
 BUILD_DIR	= ./build
 
 CC			= c++
-CFLAGS		= -g -Wall -Werror -Wextra -std=c++98
+CFLAGS		= -g -Wall -Werror -Wextra -MMD -MP -std=c++98
 INCLUDE_OBJ	= ${addprefix -I,${LIBS_DIR}}
 INCLUDE_SRC	= ${addprefix -L,${LIBS_DIR}}
 
 SRC			= ${addprefix ${BUILD_DIR}/,${SRCS}}
 LIBS_DIR	= ${addprefix ${LIB_DIR}/,${LIBS}}
 OBJ			= ${SRC:.cpp=.o}
+DPS			= ${SRC:.o=.d}
 UNAME_S		= $(shell uname -s)
 
 all: ${NAME}
@@ -44,5 +45,7 @@ fclean: clean
 	rm -f ${NAME}.a
 
 re: fclean all
+
+-include $(DPS)
 
 .PHONY: clean fclean re archive

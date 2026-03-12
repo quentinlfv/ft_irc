@@ -48,7 +48,7 @@ int main(void)
     i = 0;
     while (i < new_server.clients.size())
     {
-        std::cout << new_server.clients[i].getUser();
+        std::cout << new_server.clients[i]->getUser();
         if (i < new_server.clients.size() - 1)
             std::cout << ", ";
         i++;
@@ -64,7 +64,7 @@ int main(void)
     i = 0;
     while (i < new_server.clients.size())
     {
-        std::cout << new_server.clients[i].getUser();
+        std::cout << new_server.clients[i]->getUser();
         if (i < new_server.clients.size() - 1)
             std::cout << ", ";
         i++;

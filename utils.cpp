@@ -151,7 +151,6 @@ int	strnbr_pattern(char const *s, const char *patt)
 		int j = 0;
 		while (s[i + j] && s[i + j] == patt[j] && patt[j]) {
 			j++;
-			printf("%d\n", j);
 		}
 		if ((size_t)j == ft_strlen(patt)) {
 			i = i + j;
@@ -173,20 +172,82 @@ char	**ft_split_pattern(char const *s, const char *patt)
 
 
 	// printf("%s\n", s);
-	printf("strnbr_pattern > %d\n", strnbr_pattern(s, patt));
+	// printf("strnbr_pattern > %d\n", strnbr_pattern(s, patt));
 	str = (char **)malloc(sizeof(char *) * (strnbr_pattern(s, patt) + 1));
 	if (!str)
 		return (NULL);
 	while (i < strnbr_pattern(s, patt))
 	{
-		if (!ft_strncmp(s + i, patt, ft_strlen(patt))){
+		if (ft_strncmp(s + j, patt, ft_strlen(patt)) == 0){
 			j = j + ft_strlen(patt);
-			printf("here\n");
 		}
 		while (s[j] != patt[0] && s[j])
 		{
 			k++;
 			j++;
+		}
+		str[i++] = ft_substr(s, (j - k), k);
+		k = 0;
+	}
+	str[i] = NULL;
+	return (str);
+}
+
+int	strnbr_msg(char const *s, char c)
+{
+	int	i;
+	int	count;
+
+	i = 0;
+	count = 0;
+	while (s[i])
+	{
+		if (s[i] && s[i] != c)
+		{
+			while (s[i] && s[i] != c)
+				i++;
+			count++;
+		}
+		while (s[i] && s[i] == c)
+			i++;
+		if (s[i] == ':') {
+			count++;
+			break;
+		}
+	}
+	return (count);
+}
+
+char	**ft_split_msg(char const *s, char c)
+{
+	char	**str;
+	int		i;
+	int		j;
+	int		k;
+
+	i = 0;
+	j = 0;
+	k = 0;
+	str = (char **)malloc(sizeof(char *) * (strnbr_msg(s, c) + 1));
+	if (!str)
+		return (NULL);
+	while (i < strnbr_msg(s, c))
+	{
+		while (s[j] == c && s[j])
+			j++;
+		if (s[j] == ':') {
+			j++;
+			while (s[j]) {
+				k++;
+				j++;
+			}
+		}
+		else {
+			while (s[j] != c && s[j])
+			{			
+				k++;
+				j++;
+			}
 		}
 		str[i++] = ft_substr(s, (j - k), k);
 		k = 0;

@@ -53,12 +53,14 @@ class Server
         int listener;
         int fd_size;
         int fd_count;
+
         struct pollfd *pfds;
         std::vector<Client *> clients;
         std::map<std::string, void(Server::*)(Client *, char **)> _commands;
 
     private :
         std::string _name;
+        std::string _server_password;
 };
 
 std::vector<Message *> parseMessage(char *in_msg);

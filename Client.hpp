@@ -11,28 +11,42 @@ class Client
         ~Client();
 
         void    setFd(const int fd);
-        void    setNick(const std::string nick);
-        void    setUser(const std::string user);
         void    setPfd(struct pollfd *pfd);
+        void    setNick(const std::string nick);
+        void    setUsername(const std::string username);
+        void    setHostname(const std::string hostname);
+        void    setServername(const std::string servername);
+        void    setRealname(const std::string realname);
         void    setStatePass(const bool password_ok);
         void    setStateRegister(const bool registered);
         
         int   getFd();
-        const std::string getNick();
-        const std::string getUser();
+        const std::string           getNick();
+        const std::string           getUsername();
+        const std::string           getHostname();
+        const std::string           getRealname();
+        const std::string           getServername();
         const struct pollfd         *getPfd();
-        bool        getStatePass();
-        bool        getStateRegister();
+        bool                        getStatePass();
+        bool                        getStateRegister();
+        bool                        getHasNick();
+        bool                        getHasUser();
+
 
         bool handleClientInfo(std::string msg);
 
     private :
         int                     _fd;
         std::string             _nick;
-        std::string             _user;
+        std::string             _username;
+        std::string             _hostname;
+        std::string             _servername;
+        std::string             _realname;
         struct pollfd           *_pfd;
         bool                    _password_ok;
         bool                    _registered;
+        bool                    _has_nick;
+        bool                    _has_user;
 
 };
 

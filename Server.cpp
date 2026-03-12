@@ -1,6 +1,6 @@
 #include "Server.hpp"
 
-Server::Server() {
+Server::Server(): _server_password("password") {
 
    _commands["PASS"] = &Server::cmdPass;
    _commands["NICK"] = &Server::cmdNick;
@@ -295,19 +295,20 @@ void    Server::cmdCap(Client *client, char **params) {
 }
 
 void    Server::cmdNick(Client *client, char **params) {
-    (void)client;
-    (void)params;
+    client->setNick(params[0]);
     std::cout << "NICK command called" << std::endl;
 }
 
 void    Server::cmdPass(Client *client, char **params) {
-    (void)client;
-    (void)params;
     std::cout << "PASS command called" << std::endl;
+    if (this->_server_password.c_str() == params[0])
+        client->setStatePass(true);
 }
 
 void    Server::cmdUser(Client *client, char **params) {
-    (void)client;
-    (void)params;
+    client->setUsername(params[0]);
+    client->setHostname(params[1]);
+    client->setServername(params[2]);
+    client->setRealname(params[3]);
     std::cout << "USER command called" << std::endl;
 }

@@ -12,8 +12,20 @@ void    Client::setNick(const std::string nick) {
     _nick = nick;
 }
 
-void    Client::setUser(const std::string user) {
-    _user = user;
+void    Client::setUsername(const std::string username) {
+    _username = username;
+}
+
+void    Client::setHostname(const std::string hostname) {
+    _hostname = hostname;
+}
+
+void    Client::setServername(const std::string servername) {
+    _servername = servername;
+}
+
+void    Client::setRealname(const std::string realname) {
+    _realname = realname;
 }
 
 void    Client::setPfd(struct pollfd *pfd) {
@@ -36,8 +48,18 @@ const std::string   Client::getNick() {
     return (_nick);
 }
 
-const std::string   Client::getUser() {
-    return (_user);
+const std::string   Client::getUsername() {
+    return (_username);
+}
+
+const std::string   Client::getHostname() {
+    return (_hostname);
+}
+const std::string   Client::getServername() {
+    return (_servername);
+}
+const std::string   Client::getRealname() {
+    return (_realname);
 }
 
 const struct pollfd   *Client::getPfd() {
@@ -49,10 +71,4 @@ bool  Client::getStatePass() {
 }
 bool  Client::getStateRegister() {
     return (_registered);
-}
-
-bool Client::handleClientInfo(std::string in_msg) {
-    // char **msg = ft_split(in_msg.c_str(), ' ');
-    (void)in_msg;
-    return true;
 }

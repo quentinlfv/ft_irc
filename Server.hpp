@@ -1,6 +1,7 @@
 #ifndef SERVER_HPP
 #define SERVER_HPP
 
+#include <iostream>
 #include <string>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +14,7 @@
 #include <netdb.h>
 #include <poll.h>
 #include <vector>
+#include <map>
 #define PORT "6667"
 #include "Client.hpp"
 #include "utils.hpp"
@@ -42,16 +44,23 @@ class Server
         void process_connections(int listener, int *fd_count, int *fd_size, struct pollfd **pfds);
         
 
+        void    cmdPass(Client *client, char **params);
+        void    cmdNick(Client *client, char **params);
+        void    cmdUser(Client *client, char **params);
+        void    cmdCap(Client *client, char **params);
+
+
         int listener;
         int fd_size;
         int fd_count;
         struct pollfd *pfds;
         std::vector<Client *> clients;
+        std::map<std::string, void(Server::*)(Client *, char **)> _commands;
 
     private :
         std::string _name;
 };
 
-Message *parseMessage(char *in_msg);
+std::vector<Message *> parseMessage(char *in_msg);
 
 #endif

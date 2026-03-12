@@ -1,6 +1,12 @@
 #include "Server.hpp"
 
 Server::Server() {
+
+   _commands["PASS"] = &Server::cmdPass;
+   _commands["NICK"] = &Server::cmdNick;
+   _commands["USER"] = &Server::cmdUser;
+   _commands["CAP"] = &Server::cmdCap;
+
     fd_size = 5;
     fd_count = 0;
     pfds = (pollfd *)malloc(sizeof *pfds * fd_size);
@@ -145,6 +151,7 @@ void Server::handle_new_connection(int listener, int *fd_count,
         add_to_pfds(pfds, newfd, fd_count, fd_size);
 
         new_client = new(Client);
+        new_client->setFd(newfd);
         clients.push_back(new_client);
 
         printf("pollserver: new connection from %s on socket %d\n",
@@ -182,21 +189,35 @@ void Server::handle_client_data(int listener, int *fd_count,
 
     } else { // We got some good data from a client
 
+        // add terminating bytes because recv() dont add it
+        buf[nbytes] = '\0';
+
         // parse message into struct Message
-        Message *parsed_msg = parseMessage(buf);
-        printf("command > %s\n", parsed_msg->command);
-        for (int i = 0; parsed_msg->params[i] != NULL; i++) {
-            printf("params %d > %s\n", i, parsed_msg->params[i]);
+        std::vector<Message *> parsed_msg = parseMessage(buf);
+        
+        for (size_t i = 0; i < parsed_msg.size(); i++) {
+            printf("command %lu > %s\n", i, parsed_msg[i]->command);
+            for (int j = 0; parsed_msg[i]->params[j] != NULL; j++) {
+                printf("params %d > %s\n", j, parsed_msg[i]->params[j]);
+            }
         }
 
-        //check if client is accepted in IRC server
-        for (size_t i = 0; i < clients.size(); i++) {
-            if (sender_fd == clients[i]->getFd()) {
-                if (clients[i]->getStateRegister() == false) {
-                    // clients.h
+        //call CMD function
+        for (size_t i = 0; i < parsed_msg.size(); i++) {
+
+            std::map<std::string, void(Server::*)(Client *, char **)>::iterator it_cmd = _commands.find(parsed_msg[i]->command);
+            if (it_cmd != _commands.end()) {
+                for (size_t j = 0; j < clients.size(); j++) {
+                    if (clients[j]->getFd() == sender_fd) {
+                        (this->*(it_cmd->second))(clients[j], parsed_msg[i]->params);
+                        break;
+                    }
                 }
             }
         }
+
+
+
 
         printf("pollserver: recv from fd %d: %.*s", sender_fd,
                 nbytes, buf);
@@ -239,47 +260,54 @@ void Server::process_connections(int listener, int *fd_count, int *fd_size,
 }
 
 
-Message *parseMessage(char *in_msg)
+std::vector<Message *>parseMessage(char *in_msg)
 {
-    Message *message;
+    std::vector<Message *> messages;
+    char **msg_split = ft_split_pattern(in_msg, "\r\n");
+    
+    for (int nu_msg = 0; msg_split[nu_msg] != NULL; nu_msg++)
+    {
+        Message *tmp = new Message;
+        tmp->prefix = NULL;
+        tmp->command = NULL;
 
-    message = new Message;
-    message->prefix = NULL;
-    message->command = NULL;
-    // int j = 0;
+        int j = 0;
+        for (int i = 0; msg_split[nu_msg]; i++)
+        {
+            if (msg_split[nu_msg][i] == ' ') {
+                tmp->command = ft_substr(msg_split[nu_msg], 0, i);
+                j = i;
+                break ;
+            }
+        }
+        tmp->params = ft_split_msg(msg_split[nu_msg] + j, ' ');
 
+        messages.push_back(tmp);
+    }
+    
+    return (messages);   
+}
 
+void    Server::cmdCap(Client *client, char **params) {
+    (void)client;
+    (void)params;
+    std::cout << "CAP command called" << std::endl;
+}
 
-    printf("buf from recv()[%s]\n", in_msg);
-    char **tmp = ft_split_pattern(in_msg, "\r\n");
-    for (int i = 0; tmp[i] != NULL; i++)
-        printf("tmp %d >%s\n", i, tmp[i]);
-    // for (int i = 0; in_msg[i]; i++)
-    // {
-    //     if (in_msg[i] == ' ' && message->command == NULL) {
-    //         message->command = ft_substr(in_msg, j, (i - j));
-    //         j = i;
-    //     }
-    // }
-    //     message->params = ft_split(in_msg + j, ' ');
-    // printf("command > %s\n", message->command);
-    // for (int i = 0; message->params[i] != NULL; i++) {
-    //     printf("params %d > %s\n", i, message->params[i]);
-    // }
+void    Server::cmdNick(Client *client, char **params) {
+    (void)client;
+    (void)params;
+    std::cout << "NICK command called" << std::endl;
+}
 
-    // for (int i = 0; message->params[i] != NULL; i++)
-    // {
-    //     if (message->params[i][0] == ':') {
-    //     char *tmp = NULL;
-    //         for (int k = i; message->params[k] != NULL; k++) {
-    //             tmp = ft_strjoin_irc(tmp, message->params[k]);
-    //        }
-    //        for (int k = i; message->params[k] != NULL; k++) {
-    //             free(message->params[k]);
-    //             message->params[k] = NULL;
-    //        }
-    //        message->params[i] = tmp;
-    //     }
-    // }
-    return (message);   
+void    Server::cmdPass(Client *client, char **params) {
+    (void)client;
+    (void)params;
+    std::cout << "PASS command called" << std::endl;
+}
+
+void    Server::cmdUser(Client *client, char **params) {
+    (void)client;
+    (void)params;
+    std::cout << "USER command called" << std::endl;
 }

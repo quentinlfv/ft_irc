@@ -28,7 +28,7 @@ bool nickname_in_list(const std::string nickname, std::vector<Client *> clients)
     {
         if ((*it)->getNick() == nickname)
         {
-            std::cerr << nickname << " already exists." << std::endl;
+            std::cerr << nickname << " is already taken." << std::endl;
             return true;
         }
         it++;

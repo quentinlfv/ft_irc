@@ -1,6 +1,7 @@
 #ifndef SERVER_HPP
 #define SERVER_HPP
 
+#include <iostream>
 #include <string>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,7 +13,6 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <poll.h>
-#include <iostream>
 #include <vector>
 #include <map>
 #define PORT "6667"
@@ -44,7 +44,6 @@ class Server
         void handle_client_data(int listener, int *fd_count, struct pollfd *pfds, int *pfd_i);
         void process_connections(int listener, int *fd_count, int *fd_size, struct pollfd **pfds);
 
-        void addClient(const Client new_client);
         void removeClient(const std::string nickname);
 
         void    cmdPass(Client *client, char **params);

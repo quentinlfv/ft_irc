@@ -24,7 +24,6 @@ class Client
         bool        getStatePass();
         bool        getStateRegister();
 
-
         bool handleClientInfo(std::string msg);
 
     private :

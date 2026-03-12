@@ -147,7 +147,7 @@ void Server::get_new_client_data(Client *client)
     }
     while (nickname_in_list(nickname, clients))
     {
-        std::cout << "The nickname " << nickname << " is already taken." << std::endl << "What's your nickname ? ";
+        std::cout << "What's your nickname ? ";
         std::getline(std::cin, nickname);
     }
     std::cout << "What's your username ? ";

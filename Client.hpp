@@ -19,6 +19,8 @@ class Client
         void    setRealname(const std::string realname);
         void    setStatePass(const bool password_ok);
         void    setStateRegister(const bool registered);
+        void    setStateHasNick(const bool has_nick);
+        void    setStateHasUser(const bool has_user);
         
         int   getFd();
         const std::string           getNick();
@@ -29,8 +31,8 @@ class Client
         const struct pollfd         *getPfd();
         bool                        getStatePass();
         bool                        getStateRegister();
-        bool                        getHasNick();
-        bool                        getHasUser();
+        bool                        getStateHasNick();
+        bool                        getStateHasUser();
 
 
         bool handleClientInfo(std::string msg);

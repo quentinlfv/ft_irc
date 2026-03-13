@@ -6,6 +6,9 @@ Server::Server(): _server_password("password") {
    _commands["NICK"] = &Server::cmdNick;
    _commands["USER"] = &Server::cmdUser;
    _commands["CAP"] = &Server::cmdCap;
+   _commands["PING"] = &Server::cmdPing;
+   _commands["PONG"] = &Server::cmdPong;
+   _commands["PRIVMSG"] = &Server::cmdPrivMsg;
 
     fd_size = 5;
     fd_count = 0;
@@ -202,36 +205,49 @@ void Server::handle_client_data(int listener, int *fd_count,
             }
         }
 
+        Client *sender_client;
+
+        for (size_t i = 0; i < clients.size(); i++) {
+            if (clients[i]->getFd() == sender_fd) {
+                sender_client = clients[i];
+                break;
+            }
+        }
         //call CMD function
         for (size_t i = 0; i < parsed_msg.size(); i++) {
 
             std::map<std::string, void(Server::*)(Client *, char **)>::iterator it_cmd = _commands.find(parsed_msg[i]->command);
             if (it_cmd != _commands.end()) {
-                for (size_t j = 0; j < clients.size(); j++) {
-                    if (clients[j]->getFd() == sender_fd) {
-                        (this->*(it_cmd->second))(clients[j], parsed_msg[i]->params);
-                        break;
-                    }
-                }
+                        (this->*(it_cmd->second))(sender_client, parsed_msg[i]->params);
+                
             }
         }
 
-
+        // printf("%d | %d | %d\n", sender_client->getStatePass(), sender_client->getStateHasNick(), sender_client->getStateHasUser());
+        
+        //Set registered and send Welcome message
+        if (!sender_client->getStateRegister() && sender_client->getStateHasNick()
+                    && sender_client->getStateHasUser() && sender_client->getStatePass()) {
+            sender_client->setStateRegister(true);
+            sendWelcome(sender_client);
+            std::cout << "Welcome Message sent to "  << sender_client->getRealname() << " fd "  << sender_client->getFd() << std::endl; 
+        }
 
 
         printf("pollserver: recv from fd %d: %.*s", sender_fd,
                 nbytes, buf);
-        // Send to everyone!
-        for(int j = 0; j < *fd_count; j++) {
-            int dest_fd = pfds[j].fd;
+    //     // Send to everyone!
+    //     for(int j = 0; j < *fd_count; j++) {
+    //         int dest_fd = pfds[j].fd;
 
-            // Except the listener and ourselves
-            if (dest_fd != listener && dest_fd != sender_fd) {
-                if (send(dest_fd, buf, nbytes, 0) == -1) {
-                    perror("send");
-                }
-            }
-        }
+    //         if (dest_fd != listener && dest_fd != sender_fd) {
+    //         // Except the listener and ourselves
+    //             if (send(dest_fd, buf, nbytes, 0) == -1) {
+    //                 perror("send");
+    //             }
+    //         }
+    //     }
+            (void)listener;
     }
 }
 
@@ -288,27 +304,66 @@ std::vector<Message *>parseMessage(char *in_msg)
     return (messages);   
 }
 
+//Send by client on first connexion, ignore it
 void    Server::cmdCap(Client *client, char **params) {
     (void)client;
     (void)params;
     std::cout << "CAP command called" << std::endl;
 }
-
+//Set Nickname
 void    Server::cmdNick(Client *client, char **params) {
     client->setNick(params[0]);
+    if (!client->getStateHasNick())
+        client->setStateHasNick(true);
     std::cout << "NICK command called" << std::endl;
 }
-
+//See if it match with server password 
 void    Server::cmdPass(Client *client, char **params) {
     std::cout << "PASS command called" << std::endl;
-    if (this->_server_password.c_str() == params[0])
+    if (!strcmp(this->_server_password.c_str(), params[0]))
         client->setStatePass(true);
 }
-
+//Set User <user><hostname><servername>:<realname>
 void    Server::cmdUser(Client *client, char **params) {
     client->setUsername(params[0]);
     client->setHostname(params[1]);
     client->setServername(params[2]);
     client->setRealname(params[3]);
+    client->setStateHasUser(true);
     std::cout << "USER command called" << std::endl;
+}
+//If client send PING answer with PONG
+void    Server::cmdPing(Client *client, char **params) {
+    char msg[] = ":ircserver PONG :ircserver\r\n";
+    if (send(client->getFd(), msg, strlen(msg), 0) == -1)
+        perror("send");
+    std::cout << "PING command callled" << std::endl;
+    (void)params;
+}
+//
+void    Server::cmdPong(Client *client, char **params) {
+    std::cout << "PONG command called" << std::endl;
+    (void)params;
+    (void)client;
+}
+
+//Send message to a target : PRIVMSG <target>:<text>
+void    Server::cmdPrivMsg(Client *client, char **params) {
+    for (size_t i = 0; i < clients.size(); i++) {
+        if (!strcmp(clients[i]->getNick().c_str(), params[0])) {
+            if (send(clients[i]->getFd(), params[1], strlen(params[1]), 0) == -1)
+                perror("send");
+            if (send(clients[i]->getFd(), "\r\n", 2, 0) == -1)
+                perror("send");
+            std::cout << params[1] << "sent to " << clients[i]->getFd() << std::endl;
+            break;
+        }
+    }
+    (void)client;
+}
+
+void    Server::sendWelcome(Client *client) {
+    char welcome_msg[] = ":ircserv 001 user :Welcome to the Internet Relay Network\r\n";
+    if (send(client->getFd(), welcome_msg, strlen(welcome_msg), 0) == -1)
+        perror("send");
 }

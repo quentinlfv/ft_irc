@@ -1,6 +1,6 @@
 #include "Client.hpp"
 
-Client::Client(): _password_ok(false), _registered(false) {}
+Client::Client(): _password_ok(false), _registered(false), _has_nick(false), _has_user(false) {}
 
 Client::~Client() {}
 
@@ -40,6 +40,14 @@ void    Client::setStateRegister(const bool registered) {
     _registered = registered;
 }
 
+void    Client::setStateHasNick(const bool has_nick) {
+    _has_nick = has_nick;
+}
+
+void    Client::setStateHasUser(const bool has_user) {
+    _has_user = has_user;
+}
+
 int           Client::getFd() {
     return (_fd);
 }
@@ -71,4 +79,12 @@ bool  Client::getStatePass() {
 }
 bool  Client::getStateRegister() {
     return (_registered);
+}
+
+bool Client::getStateHasNick() {
+    return (_has_nick);
+}
+
+bool Client::getStateHasUser() {
+    return (_has_user);
 }

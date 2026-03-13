@@ -19,6 +19,13 @@
 #include "Client.hpp"
 #include "utils.hpp"
 
+#define RPL_WELCOME 001
+#define RPL_YOURHOST 002
+#define RPL_CREATED 003
+#define RPL_MYINFO 004
+#define RPL_WHOISUSER 311
+#define RPL_WHOISSERVER 312
+#define RPL_ENDOFWHOIS 318
 
 typedef struct Message
 {
@@ -48,6 +55,11 @@ class Server
         void    cmdNick(Client *client, char **params);
         void    cmdUser(Client *client, char **params);
         void    cmdCap(Client *client, char **params);
+        void    cmdPing(Client *client, char **params);
+        void    cmdPong(Client *client, char **params);
+        void    cmdPrivMsg(Client *client, char **params);
+
+        void    sendWelcome(Client *client);
 
 
         int listener;

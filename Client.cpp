@@ -88,3 +88,35 @@ bool Client::getStateHasNick() {
 bool Client::getStateHasUser() {
     return (_has_user);
 }
+
+bool is_in_charset(int carac, const std::string charset)
+{
+    for (size_t i = 0; i < charset.size(); i++)
+        if (carac == charset[i])
+            return true;
+    return false;
+}
+bool nickAlreadyTaken(const std::string nickname, std::vector<Client *> clients)
+{
+    std::vector<Client *>::iterator it = clients.begin();
+    while (it != clients.end())
+    {
+        if ((*it)->getNick() == nickname)
+            return true;
+        it++;
+    }
+    return false;
+}
+
+bool isNickValid(const std::string nickname, std::vector<Client *> clients)
+{
+    if (!nickname[0] || is_in_charset(nickname[0], "$:#&%+~") || nickname.size() > 9)
+        return false;
+
+    for (size_t i = 0; i < nickname.size(); i++)
+        if (is_in_charset(nickname[i], " ,*?!@"))
+            return false;
+    if (nickAlreadyTaken(nickname, clients))
+        return false;
+    return true;
+}

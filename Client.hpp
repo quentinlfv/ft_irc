@@ -2,6 +2,7 @@
 #define CLIENT_HPP
 
 #include <string>
+#include <vector>
 #include "utils.hpp"
 
 class Client
@@ -51,5 +52,6 @@ class Client
         bool                    _has_user;
 
 };
+bool isNickValid(const std::string nickname, std::vector<Client *> clients);
 
 #endif

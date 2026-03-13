@@ -312,10 +312,14 @@ void    Server::cmdCap(Client *client, char **params) {
 }
 //Set Nickname
 void    Server::cmdNick(Client *client, char **params) {
+    std::cout << "NICK command called" << std::endl;
+    if (!isNickValid(params[0], clients)) {
+        std::cout << "NICK is not valid" << std::endl;
+        return ; 
+    }
     client->setNick(params[0]);
     if (!client->getStateHasNick())
         client->setStateHasNick(true);
-    std::cout << "NICK command called" << std::endl;
 }
 //See if it match with server password 
 void    Server::cmdPass(Client *client, char **params) {

@@ -139,23 +139,28 @@ void Server::get_new_client_data(Client *client)
     std::string username;
 
     std::cout << "What's your nickname ? ";
-    std::getline(std::cin, nickname);
+    if (!std::getline(std::cin, nickname))
+        exit(1);
     while (!valid_nickname(nickname))
     {
         std::cout << "You must enter a valid nickname" << std::endl << "What's your nickname ? ";
-        std::getline(std::cin, nickname);
+        if (!std::getline(std::cin, nickname))
+            exit(1);
     }
     while (nickname_in_list(nickname, clients))
     {
         std::cout << "What's your nickname ? ";
-        std::getline(std::cin, nickname);
+        if (!std::getline(std::cin, nickname))
+            exit(1);
     }
     std::cout << "What's your username ? ";
-    std::getline(std::cin, username);
+    if (!std::getline(std::cin, username))
+        exit(1);
     while (!username[0])
     {
         std::cout << "The username can't be empty" << std::endl << "What's your username ? ";
-        std::getline(std::cin, username);
+        if (!std::getline(std::cin, username))
+            exit(1);
     }
     client->setNick(nickname);
     client->setUser(username);
@@ -236,6 +241,8 @@ void Server::handle_client_data(int listener, int *fd_count,
         //call CMD function
         for (size_t i = 0; i < parsed_msg.size(); i++) {
 
+            if (!parsed_msg[i]->command)
+                continue;
             std::map<std::string, void(Server::*)(Client *, char **)>::iterator it_cmd = _commands.find(parsed_msg[i]->command);
             if (it_cmd != _commands.end()) {
                 for (size_t j = 0; j < clients.size(); j++) {
@@ -313,7 +320,7 @@ std::vector<Message *>parseMessage(char *in_msg)
         tmp->command = NULL;
 
         int j = 0;
-        for (int i = 0; msg_split[nu_msg]; i++)
+        for (int i = 0; msg_split[nu_msg][i]; i++)
         {
             if (msg_split[nu_msg][i] == ' ') {
                 tmp->command = ft_substr(msg_split[nu_msg], 0, i);

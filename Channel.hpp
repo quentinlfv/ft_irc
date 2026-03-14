@@ -21,4 +21,7 @@ class Channel
     private :
 };
 
+bool is_in_charset(int carac, const std::string charset);
+bool valid_channel_name(const std::string channel_name);
+
 #endif

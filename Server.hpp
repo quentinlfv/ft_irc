@@ -19,6 +19,13 @@
 #include "Client.hpp"
 #include "utils.hpp"
 
+#define RPL_WELCOME 001
+#define RPL_YOURHOST 002
+#define RPL_CREATED 003
+#define RPL_MYINFO 004
+#define RPL_WHOISUSER 311
+#define RPL_WHOISSERVER 312
+#define RPL_ENDOFWHOIS 318
 
 typedef struct Message
 {
@@ -43,31 +50,35 @@ class Server
         void get_new_client_data(Client *client);
         void handle_client_data(int listener, int *fd_count, struct pollfd *pfds, int *pfd_i);
         void process_connections(int listener, int *fd_count, int *fd_size, struct pollfd **pfds);
-
-        void removeClient(const std::string nickname);
+        
 
         void    cmdPass(Client *client, char **params);
         void    cmdNick(Client *client, char **params);
         void    cmdUser(Client *client, char **params);
         void    cmdCap(Client *client, char **params);
+        void    cmdPing(Client *client, char **params);
+        void    cmdPong(Client *client, char **params);
+        void    cmdPrivMsg(Client *client, char **params);
+
+        void    sendWelcome(Client *client);
 
 
         int listener;
         int fd_size;
         int fd_count;
+
         struct pollfd *pfds;
         std::vector<Client *> clients;
         std::map<std::string, void(Server::*)(Client *, char **)> _commands;
 
     private :
         std::string _name;
+        std::string _server_password;
 };
 
 std::vector<Message *> parseMessage(char *in_msg);
 
 bool is_digit(const char *av);
-bool is_in_charset(int carac, const std::string charset);
 bool nickname_in_list(const std::string nickname, std::vector<Client *> clients);
-bool valid_nickname(const std::string nickname);
 
 #endif

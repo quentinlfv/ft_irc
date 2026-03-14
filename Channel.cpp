@@ -44,9 +44,19 @@ void Channel::execCommand(const std::string command)
 bool Channel::is_in_list(const std::string username)
 {
     std::vector<Client *>::iterator it = _users.begin();
-    while (it != _users.end() && (*it)->getUser() != username)
+    while (it != _users.end() && (*it)->getUsername() != username)
         it++;
     if (it != _users.end())
         return true;
     return false;
+}
+
+bool valid_channel_name(const std::string channel_name)
+{
+    if (!is_in_charset(channel_name[0], "&#+!"))
+        return false;
+    for (size_t i = 1; i < channel_name.size(); i++)
+        if (channel_name[i] == ' ' || channel_name[i] == 7 || channel_name[i] == ',')
+            return false;
+    return true;
 }

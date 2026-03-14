@@ -4,7 +4,6 @@ int main(void)
 {
     Server serv;
 
-
     for(;;) {
         int poll_count = poll(serv.pfds, serv.fd_count, -1);
 

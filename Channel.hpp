@@ -11,6 +11,7 @@ class Channel
     public :
         Channel(const std::string name);
         ~Channel();
+        std::string getName() const;
         void execCommand(const std::string command);
         bool is_in_list(const std::string username);
 
@@ -26,6 +27,5 @@ class Channel
 
 bool is_in_charset(int carac, const std::string charset);
 bool valid_channel_name(const std::string channel_name);
-void execJoin(const std::string name);
 
 #endif

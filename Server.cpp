@@ -421,3 +421,8 @@ void    Server::sendWelcome(Client *client) {
     if (send(client->getFd(), welcome_msg, strlen(welcome_msg), 0) == -1)
         perror("send");
 }
+
+void    Server::cmdJoin(Client *client, char **params)
+{
+    Channel new_channel();
+}

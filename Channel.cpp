@@ -15,6 +15,11 @@ Channel::Channel(const std::string name) : _name(name)
 
 Channel::~Channel() {}
 
+std::string Channel::getName() const
+{
+    return _name;
+}
+
 void Channel::execCommand(const std::string command)
 {
     std::vector<std::string> elements;
@@ -71,9 +76,4 @@ bool valid_channel_name(const std::string channel_name)
         if (channel_name[i] == ' ' || channel_name[i] == 7 || channel_name[i] == ',')
             return false;
     return true;
-}
-
-void execJoin(const std::string name)
-{
-    Channel new_channel(name);
 }

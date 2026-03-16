@@ -62,6 +62,7 @@ class Server
         void    cmdPrivMsg(Client *client, char **params);
 
         void    sendWelcome(Client *client);
+        void    cmdJoin(Client *client, char **params);
 
         int listener;
         int fd_size;

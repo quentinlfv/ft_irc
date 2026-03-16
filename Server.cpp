@@ -139,6 +139,7 @@ void Server::get_new_client_data(Client *client)
 {
     std::string nickname;
     std::string username;
+    std::string pass;
 
     std::cout << "What's your nickname ? ";
     if (!std::getline(std::cin, nickname))
@@ -166,6 +167,16 @@ void Server::get_new_client_data(Client *client)
     }
     client->setNick(nickname);
     client->setUsername(username);
+    std::cout << "What's the server password ? ";
+    if (!std::getline(std::cin, pass))
+        return;
+    while (pass != _server_password)
+    {
+        std::cout << "Incorrect password... " << std::endl << "What's the server password ? ";
+        if (!std::getline(std::cin, pass))
+            return;
+    }
+    client->setStatePass(true);
     client->setStateRegister(true); 
 }
 

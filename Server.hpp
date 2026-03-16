@@ -16,6 +16,7 @@
 #include <vector>
 #include <map>
 #define PORT "6667"
+#include "Channel.hpp"
 #include "Client.hpp"
 #include "utils.hpp"
 
@@ -61,7 +62,6 @@ class Server
         void    cmdPrivMsg(Client *client, char **params);
 
         void    sendWelcome(Client *client);
-
 
         int listener;
         int fd_size;

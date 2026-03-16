@@ -1,6 +1,18 @@
 #include "Channel.hpp"
 
-Channel::Channel() {}
+Channel::Channel(const std::string name) : _name(name)
+{
+    if (!valid_channel_name(_name))
+        std::cerr << "You must enter a valid name" << std::endl;
+    else
+    {
+        if (_name[0] == '#')
+            _type = "Regular";
+        else if (_name[0] == '&')
+            _type = "Local";
+    }
+}
+
 Channel::~Channel() {}
 
 void Channel::execCommand(const std::string command)
@@ -59,4 +71,9 @@ bool valid_channel_name(const std::string channel_name)
         if (channel_name[i] == ' ' || channel_name[i] == 7 || channel_name[i] == ',')
             return false;
     return true;
+}
+
+void execJoin(const std::string name)
+{
+    Channel new_channel(name);
 }

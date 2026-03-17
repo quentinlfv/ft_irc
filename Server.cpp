@@ -9,6 +9,7 @@ Server::Server(): _server_password("password") {
    _commands["PING"] = &Server::cmdPing;
    _commands["PONG"] = &Server::cmdPong;
    _commands["PRIVMSG"] = &Server::cmdPrivMsg;
+   _commands["JOIN"] = &Server::cmdJoin;
 
     fd_size = 5;
     fd_count = 0;
@@ -424,5 +425,15 @@ void    Server::sendWelcome(Client *client) {
 
 void    Server::cmdJoin(Client *client, char **params)
 {
-    Channel new_channel();
+    std::cout << "\"" << params[0] << "\"" << std::endl;
+
+    (void)client;
+    if (!existing_channel(params[0], channel_list))
+    {
+        Channel *new_channel = new Channel(params[0]);
+        std::cout << params[0] << " is a new channel." << std::endl;
+        channel_list.push_back(new_channel);
+    }
+    else
+        std::cout << params[0] << " is an existing channel." << std::endl;
 }

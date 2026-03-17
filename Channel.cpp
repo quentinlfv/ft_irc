@@ -1,6 +1,6 @@
 #include "Channel.hpp"
 
-Channel::Channel(const std::string name) : _name(name)
+Channel::Channel(const char *name) : _name(name)
 {
     if (!valid_channel_name(_name))
         std::cerr << "You must enter a valid name" << std::endl;
@@ -15,7 +15,7 @@ Channel::Channel(const std::string name) : _name(name)
 
 Channel::~Channel() {}
 
-std::string Channel::getName() const
+const char *Channel::getName()
 {
     return _name;
 }

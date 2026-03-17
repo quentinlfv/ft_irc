@@ -71,6 +71,7 @@ class Server
         struct pollfd *pfds;
         std::vector<Client *> clients;
         std::map<std::string, void(Server::*)(Client *, char **)> _commands;
+        std::vector<Channel *> channel_list;
 
     private :
         std::string _name;
@@ -78,8 +79,8 @@ class Server
 };
 
 std::vector<Message *> parseMessage(char *in_msg);
-
 bool is_digit(const char *av);
 bool nickname_in_list(const std::string nickname, std::vector<Client *> clients);
+bool existing_channel(const std::string name, std::vector<Channel *> channel_list);
 
 #endif

@@ -28,3 +28,15 @@ bool nickname_in_list(const std::string nickname, std::vector<Client *> clients)
     }
     return false;
 }
+
+bool existing_channel(const std::string name, std::vector<Channel *> channel_list)
+{
+    std::vector<Channel *>::iterator it = channel_list.begin();
+    while (it != channel_list.end())
+    {
+        if ((*it)->getName() == name)
+            return true;
+        it++;
+    }
+    return false;
+}

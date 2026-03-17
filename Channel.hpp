@@ -9,11 +9,12 @@
 class Channel
 {
     public :
-        Channel(const char *name);
+        Channel(std::string name);
         ~Channel();
-        const char *getName();
+        std::string getName() const;
         void execCommand(const std::string command);
-        bool is_in_list(const std::string username);
+        bool is_in_list(const std::string username, std::vector<Client *> client_list);
+        void remove_from_channel(const Client *client);
 
         std::vector<Client *> _operator;
         std::vector<Client *> _users;
@@ -21,7 +22,7 @@ class Channel
         std::vector<Client *> _voice;
     private :
 
-    const char *_name;
+    std::string _name;
     std::string _type;
 };
 

@@ -225,6 +225,15 @@ void Server::handle_client_data(int listener, int *fd_count,
 
     int sender_fd = pfds[*pfd_i].fd;
 
+    Client *sender_client;
+
+    for (size_t i = 0; i < clients.size(); i++) {
+        if (clients[i]->getFd() == sender_fd) {
+            sender_client = clients[i];
+            break;
+        }
+    }
+
     if (nbytes <= 0) { // Got error or connection closed by client
         if (nbytes == 0) {
             // Connection closed
@@ -236,6 +245,9 @@ void Server::handle_client_data(int listener, int *fd_count,
         close(pfds[*pfd_i].fd); // Bye!
 
         del_from_pfds(pfds, *pfd_i, fd_count);
+
+        removeClient(sender_client);
+        std::cout << "clients.size() = " << clients.size() << std::endl;
 
         // reexamine the slot we just deleted
         (*pfd_i)--;
@@ -255,14 +267,6 @@ void Server::handle_client_data(int listener, int *fd_count,
             }
         }
 
-        Client *sender_client;
-
-        for (size_t i = 0; i < clients.size(); i++) {
-            if (clients[i]->getFd() == sender_fd) {
-                sender_client = clients[i];
-                break;
-            }
-        }
         //call CMD function
         for (size_t i = 0; i < parsed_msg.size(); i++) {
 
@@ -423,17 +427,40 @@ void    Server::sendWelcome(Client *client) {
         perror("send");
 }
 
+void    Server::removeClient(Client *client)
+{
+    std::vector<Channel *>::iterator it = channel_list.begin();
+    std::vector<Client *>::iterator it2 = clients.begin();
+
+    while (it != channel_list.end())
+    {
+        if ((*it)->is_in_list(client->getNick(), (*it)->_users))
+            (*it)->remove_from_channel(client);
+        it++;
+    }
+    while (*it2 != client)
+        it2++;
+    clients.erase(it2);
+}
+
 void    Server::cmdJoin(Client *client, char **params)
 {
-    std::cout << "\"" << params[0] << "\"" << std::endl;
-
     (void)client;
     if (!existing_channel(params[0], channel_list))
     {
         Channel *new_channel = new Channel(params[0]);
         std::cout << params[0] << " is a new channel." << std::endl;
         channel_list.push_back(new_channel);
+        new_channel->_users.push_back(client);
+        new_channel->_operator.push_back(client);
     }
     else
+    {
+        std::vector<Channel *>::iterator it = channel_list.begin();
+        while ((*it)->getName() != params[0])
+            it++;
+        (*it)->_users.push_back(client);
+        std::cout << "_users.size() = " << (*it)->_users.size() << std::endl;
         std::cout << params[0] << " is an existing channel." << std::endl;
+    }
 }

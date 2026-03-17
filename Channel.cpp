@@ -1,6 +1,6 @@
 #include "Channel.hpp"
 
-Channel::Channel(const char *name) : _name(name)
+Channel::Channel(std::string name) : _name(name)
 {
     if (!valid_channel_name(_name))
         std::cerr << "You must enter a valid name" << std::endl;
@@ -15,7 +15,7 @@ Channel::Channel(const char *name) : _name(name)
 
 Channel::~Channel() {}
 
-const char *Channel::getName()
+std::string Channel::getName() const
 {
     return _name;
 }
@@ -58,14 +58,29 @@ void Channel::execCommand(const std::string command)
         return;
 }
 
-bool Channel::is_in_list(const std::string username)
+bool Channel::is_in_list(const std::string nickname, std::vector<Client *> client_list)
 {
-    std::vector<Client *>::iterator it = _users.begin();
-    while (it != _users.end() && (*it)->getUsername() != username)
+    std::vector<Client *>::iterator it = client_list.begin();
+    while (it != client_list.end() && (*it)->getNick() != nickname)
         it++;
-    if (it != _users.end())
+    if (it != client_list.end())
         return true;
     return false;
+}
+
+void Channel::remove_from_channel(const Client *client)
+{
+    std::vector<Client *>::iterator it = _users.begin();
+    while (it != _users.end() && *it != client)
+        it++;
+    if (it != _users.end())
+    {
+        if (is_in_list((*it)->getNick(), _operator))
+            _operator.erase(it);
+        if (is_in_list((*it)->getNick(), _voice))
+            _voice.erase(it);
+        _users.erase(it);
+    }
 }
 
 bool valid_channel_name(const std::string channel_name)

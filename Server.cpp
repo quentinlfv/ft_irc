@@ -37,6 +37,9 @@ Server::~Server() {
     size_t i = 0;
     while (i < clients.size())
         delete clients[i++];
+    i = 0;
+    while (i < channel_list.size())
+        delete channel_list[i++];
     free(pfds);
 }
 
@@ -438,9 +441,11 @@ void    Server::removeClient(Client *client)
             (*it)->remove_from_channel(client);
         it++;
     }
-    while (*it2 != client)
+    while (it2 != clients.end() && *it2 != client)
         it2++;
-    clients.erase(it2);
+    if (it2 != clients.end())
+        clients.erase(it2);
+    delete client;
 }
 
 void    Server::cmdJoin(Client *client, char **params)
@@ -459,7 +464,8 @@ void    Server::cmdJoin(Client *client, char **params)
         std::vector<Channel *>::iterator it = channel_list.begin();
         while ((*it)->getName() != params[0])
             it++;
-        (*it)->_users.push_back(client);
+        if (!(*it)->is_in_list(client->getNick(), (*it)->_users))
+            (*it)->_users.push_back(client);
         std::cout << "_users.size() = " << (*it)->_users.size() << std::endl;
         std::cout << params[0] << " is an existing channel." << std::endl;
     }

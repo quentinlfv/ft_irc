@@ -180,8 +180,6 @@ void Server::get_new_client_data(Client *client)
         if (!std::getline(std::cin, pass))
             return;
     }
-    client->setStatePass(true);
-    client->setStateRegister(true); 
 }
 
 /*
@@ -306,7 +304,11 @@ void Server::handle_client_data(int listener, int *fd_count,
     //             }
     //         }
     //     }
-            (void)listener;
+        (void)listener;
+        size_t i = 0;
+        while (i < parsed_msg.size())
+            delete parsed_msg[i++];
+        parsed_msg.clear();
     }
 }
 
@@ -358,7 +360,9 @@ std::vector<Message *>parseMessage(char *in_msg)
 
         messages.push_back(tmp);
     }
-    
+    for (int i = 0; msg_split[i]; i++)
+        free(msg_split[i]);
+    free(msg_split);
     return (messages);   
 }
 

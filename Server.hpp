@@ -33,7 +33,19 @@ typedef struct Message
     char *prefix;
     char *command;
     char **params;
-}Mesage;
+
+    ~Message()
+    {
+        free(prefix);
+        free(command);
+        if (params)
+        {
+            for (int i = 0; params[i]; i++)
+                free(params[i]);
+            free(params);
+        }
+    }
+} Message;
 
 class Server
 {

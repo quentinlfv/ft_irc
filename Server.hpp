@@ -2,6 +2,7 @@
 #define SERVER_HPP
 
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,20 +20,58 @@
 #include "Client.hpp"
 #include "utils.hpp"
 
-#define RPL_WELCOME 001
-#define RPL_YOURHOST 002
-#define RPL_CREATED 003
-#define RPL_MYINFO 004
-#define RPL_WHOISUSER 311
-#define RPL_WHOISSERVER 312
-#define RPL_ENDOFWHOIS 318
+#define RPL_WELCOME "001"
+#define RPL_YOURHOST "002"
+#define RPL_CREATED "003"
+#define RPL_MYINFO "004"
+#define RPL_WHOISUSER "311"
+#define RPL_WHOISSERVER "312"
+#define RPL_WHOISOPERATOR "313"
+#define RPL_WHOISIDLE "317"
+#define RPL_ENDOFWHOIS "318"
+#define RPL_WHOISCHANNELS "319"
+#define RPL_NOTOPIC "331" 
+#define RPL_TOPIC "332"
+#define RPL_INVITING "341"
+#define RPL_YOUROPER "381"
+
+#define ERR_NOSUCHNICK "401"
+#define ERR_NOSUCHSERVER "402"
+#define ERR_NOSUCHCHANNEL "403"
+#define ERR_TOOMANYCHANNELS "405"
+#define ERR_TOOMANYTARGETS "407"
+#define ERR_NORECIPIENT "411"
+#define ERR_NOTEXTTOSEND "412"
+#define ERR_UNKNOWNCOMMAND "421"
+#define ERR_NONICKNAMEGIVEN "431"
+#define ERR_ERRONUSNICKNAME "432"
+#define ERR_NICKNAMEINUSE "433"
+#define ERR_USERNOTINCHANNEL "441"
+#define ERR_NOTONCHANNEL "442"
+#define ERR_USERONCHANNEL "443"
+#define ERR_NOTREGISTERED "451"
+#define ERR_NEEDMOREPARAMS "461"
+#define ERR_ALREADYREGISTERED "462"
+#define ERR_PASSWDMISMATCH "464"
+#define ERR_CHANNELISFULL "471"
+#define ERR_UNKNOWNMODE "472"
+#define ERR_INVITEONLYCHAN "473"
+#define ERR_BADCHANNELKEY "475"
+#define ERR_NOPRIVILEGES "481"
+#define ERR_CHANOPRIVSNEEDED "482"
+#define ERR_CANTKILLSERVER "483"
+#define ERR_UMODEUNKNOWNFLAG "501"
+#define ERR_USERSDONTMATCH "502"
+
+
 
 typedef struct Message
 {
-    char *prefix;
-    char *command;
-    char **params;
-}Mesage;
+    std::string prefix;
+    std::string command;
+    std::vector<std::string> params;
+    std::string raw;
+}Message;
 
 class Server
 {
@@ -51,15 +90,16 @@ class Server
         void process_connections(int listener, int *fd_count, int *fd_size, struct pollfd **pfds);
         
 
-        void    cmdPass(Client *client, char **params);
-        void    cmdNick(Client *client, char **params);
-        void    cmdUser(Client *client, char **params);
-        void    cmdCap(Client *client, char **params);
-        void    cmdPing(Client *client, char **params);
-        void    cmdPong(Client *client, char **params);
-        void    cmdPrivMsg(Client *client, char **params);
+        void    cmdPass(Client *client, std::vector<std::string> params);
+        void    cmdNick(Client *client, std::vector<std::string> params);
+        void    cmdUser(Client *client, std::vector<std::string> params);
+        void    cmdCap(Client *client, std::vector<std::string> params);
+        void    cmdPing(Client *client, std::vector<std::string> params);
+        void    cmdPong(Client *client, std::vector<std::string> params);
+        void    cmdPrivMsg(Client *client, std::vector<std::string> params);
 
         void    sendWelcome(Client *client);
+        void    sendReply(Client *client, std::string code, std::string msg);
 
 
         int listener;
@@ -68,13 +108,13 @@ class Server
 
         struct pollfd *pfds;
         std::vector<Client *> clients;
-        std::map<std::string, void(Server::*)(Client *, char **)> _commands;
+        std::map<std::string, void(Server::*)(Client *, std::vector<std::string>)> _commands;
 
     private :
         std::string _name;
         std::string _server_password;
 };
 
-std::vector<Message *> parseMessage(char *in_msg);
+std::vector<Message> parseMessage(std::string data);
 
 #endif

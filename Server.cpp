@@ -336,9 +336,16 @@ void    Server::cmdCap(Client *client, std::vector<std::string> params) {
 //Set Nickname
 void    Server::cmdNick(Client *client, std::vector<std::string> params) {
     std::cout << "NICK command called" << std::endl;
-    if (!isNickValid(params[0], clients)) {
+    if (!isNickValid(params[0])) {
         std::cout << "NICK is not valid" << std::endl;
+        client->setNick("");
+        sendReply(client, ERR_ERRONUSNICKNAME, params[0] + " :Erroneous nickname");
         return ; 
+    }
+    if (isNickInUse(params[0], client->getFd(), clients)) {
+        client->setNick("");
+        sendReply(client, ERR_NICKNAMEINUSE, params[0] + " :Nickname is already in use");
+        return ;
     }
     client->setNick(params[0]);
     if (!client->getStateHasNick())

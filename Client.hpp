@@ -52,6 +52,7 @@ class Client
         bool                    _has_user;
 
 };
-bool isNickValid(const std::string nickname, std::vector<Client *> clients);
+bool isNickValid(const std::string nickname);
+bool isNickInUse(const std::string nickname, int client_fd, std::vector<Client *> clients);
 
 #endif

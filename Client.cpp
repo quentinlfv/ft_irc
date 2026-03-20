@@ -53,6 +53,8 @@ int           Client::getFd() {
 }
 
 const std::string   Client::getNick() {
+    if (_nick.empty())
+        return ("*");
     return (_nick);
 }
 
@@ -96,27 +98,26 @@ bool is_in_charset(int carac, const std::string charset)
             return true;
     return false;
 }
-bool nickAlreadyTaken(const std::string nickname, std::vector<Client *> clients)
+bool isNickInUse(const std::string nickname, int client_fd, std::vector<Client *> clients)
 {
     std::vector<Client *>::iterator it = clients.begin();
     while (it != clients.end())
     {
-        if ((*it)->getNick() == nickname)
+        if ((*it)->getNick() == nickname && client_fd != (*it)->getFd())
             return true;
         it++;
     }
     return false;
 }
 
-bool isNickValid(const std::string nickname, std::vector<Client *> clients)
+bool isNickValid(const std::string nickname)
 {
-    if (!nickname[0] || is_in_charset(nickname[0], "$:#&%+~") || nickname.size() > 9)
+    if (!nickname[0] || is_in_charset(nickname[0], "$:#&%+~") || nickname.size() > 9) {
         return false;
+    }
 
     for (size_t i = 0; i < nickname.size(); i++)
         if (is_in_charset(nickname[i], " ,*?!@"))
             return false;
-    if (nickAlreadyTaken(nickname, clients))
-        return false;
     return true;
 }

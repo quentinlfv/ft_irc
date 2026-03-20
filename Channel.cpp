@@ -20,7 +20,7 @@ std::string Channel::getName() const
     return _name;
 }
 
-void Channel::execCommand(const std::string command)
+/*void Channel::execCommand(const std::string command)
 {
     std::vector<std::string> elements;
     std::istringstream iss(command);
@@ -56,7 +56,7 @@ void Channel::execCommand(const std::string command)
     }
     else
         return;
-}
+}*/
 
 bool Channel::is_in_list(const std::string nickname, std::vector<Client *> client_list)
 {

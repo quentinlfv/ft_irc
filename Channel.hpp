@@ -13,7 +13,7 @@ class Channel
         ~Channel();
         std::string getName() const;
         void execCommand(const std::string command);
-        bool is_in_list(const std::string username, std::vector<Client *> client_list);
+        bool is_in_list(const Client *client, std::vector<Client *> client_list);
         void remove_from_channel(const Client *client);
 
         std::vector<Client *> _operator;

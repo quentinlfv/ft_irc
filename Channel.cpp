@@ -58,10 +58,10 @@ std::string Channel::getName() const
         return;
 }*/
 
-bool Channel::is_in_list(const std::string nickname, std::vector<Client *> client_list)
+bool Channel::is_in_list(const Client *client, std::vector<Client *> client_list)
 {
     std::vector<Client *>::iterator it = client_list.begin();
-    while (it != client_list.end() && (*it)->getNick() != nickname)
+    while (it != client_list.end() && *it != client)
         it++;
     if (it != client_list.end())
         return true;

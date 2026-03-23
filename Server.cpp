@@ -215,10 +215,11 @@ void Server::handle_client_data(int listener, int *fd_count,
         buf[nbytes] = '\0';
 
         // parse message into struct Message
-        std::string data(buf, nbytes);
-        // std::cout << "STD::STRING " << data << " END "<< std::endl;
-        std::vector<Message> parsed_msg = parseMessage(data);
-        
+        sender_client->appendBuffer(std::string(buf, nbytes));
+        std::string buffer = sender_client->getBuffer();
+        sender_client->clearBuffer();
+        std::vector<Message> parsed_msg = parseMessage(buffer);
+        sender_client->appendBuffer(buffer); // keep incomplete leftover for next recv
         
         // for (size_t i = 0; i < parsed_msg_str.size(); i++) {
         //     std::cout << "command " << i << " > " << parsed_msg_str[i].command << std::endl;
@@ -255,6 +256,8 @@ void Server::handle_client_data(int listener, int *fd_count,
         // std::cout << "pollserver: recv from fd " << sender_fd << ":" << buf << std::endl;
         printf("pollserver: recv from fd %d: %.*s", sender_fd,
                 nbytes, buf);
+        if (std::string(buf, nbytes).find("\r\n") == std::string::npos)
+            std::cout << "\n";
     //     // Send to everyone!
     //     for(int j = 0; j < *fd_count; j++) {
     //         int dest_fd = pfds[j].fd;
@@ -294,7 +297,7 @@ void Server::process_connections(int listener, int *fd_count, int *fd_size,
     }
 }
 
-std::vector<Message>parseMessage(std::string data)
+std::vector<Message>parseMessage(std::string &data)
 {
     std::vector<Message>messages;
     
@@ -345,9 +348,16 @@ void    Server::cmdCap(Client *client, std::vector<std::string> params) {
 //Set Nickname
 void    Server::cmdNick(Client *client, std::vector<std::string> params) {
     std::cout << "NICK command called" << std::endl;
-    if (!isNickValid(params[0], clients)) {
+    if (!isNickValid(params[0])) {
         std::cout << "NICK is not valid" << std::endl;
+        client->setNick("");
+        sendReply(client, ERR_ERRONUSNICKNAME, params[0] + " :Erroneous nickname");
         return ; 
+    }
+    if (isNickInUse(params[0], client->getFd(), clients)) {
+        client->setNick("");
+        sendReply(client, ERR_NICKNAMEINUSE, params[0] + " :Nickname is already in use");
+        return ;
     }
     client->setNick(params[0]);
     if (!client->getStateHasNick())
@@ -357,10 +367,30 @@ void    Server::cmdNick(Client *client, std::vector<std::string> params) {
 void    Server::cmdPass(Client *client, std::vector<std::string> params) {
     std::cout << "PASS command called" << std::endl;
     if (this->_server_password == params[0])
+    {
+        std::cout << "Password OK." << std::endl;
         client->setStatePass(true);
+    }
+    else
+        std::cout << "Incorrect password. Try again." << std::endl;
 }
 //Set User <user><hostname><servername>:<realname>
 void    Server::cmdUser(Client *client, std::vector<std::string> params) {
+    if (!client->getStatePass())
+    {
+        std::cout << "You must first find the good password." << std::endl;
+        return ;
+    }
+    if (!client->getStateHasNick())
+    {
+        std::cout << "You must have a nickname" << std::endl;
+        return ;
+    }
+    if (params.size() != 4)
+    {
+        std::cout << "You must have 4 arguments." << std::endl;
+        return ;
+    }
     client->setUsername(params[0]);
     client->setHostname(params[1]);
     client->setServername(params[2]);
@@ -392,7 +422,23 @@ void    Server::cmdPrivMsg(Client *client, std::vector<std::string> params) {
             if (send(clients[i]->getFd(), "\r\n", 2, 0) == -1)
                 perror("send");
             std::cout << params[1] << " sent to " << clients[i]->getFd() << std::endl;
+            //return;
             break;
+        }
+    }
+    for (size_t i = 0; i < channel_list.size(); i++) {
+        if (channel_list[i]->getName() == params[0])
+        {
+            for (size_t j = 0; j < channel_list[i]->_users.size(); j++) {
+                if (client != channel_list[i]->_users[j]) {
+                    if (send(channel_list[i]->_users[j]->getFd(), params[1].c_str(), params[1].size(), 0) == -1)
+                        perror("send");
+                    if (send(channel_list[i]->_users[j]->getFd(), "\r\n", 2, 0) == -1)
+                        perror("send");
+                    std::cout << params[1] << " sent to " << clients[i]->getFd() << std::endl;
+                }
+            }
+            //return;
         }
     }
     (void)client;
@@ -431,7 +477,7 @@ void    Server::removeClient(Client *client)
 
 void    Server::cmdJoin(Client *client, std::vector<std::string> params)
 {
-    (void)client;
+    std::cout << "JOIN command called" << std::endl;
     if (!existing_channel(params[0], channel_list))
     {
         Channel *new_channel = new Channel(params[0]);

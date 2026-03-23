@@ -100,8 +100,8 @@ class Server
         void    cmdWhoIs(Client *client, std::vector<std::string> params);
 
         void    sendWelcome(Client *client);
-        void    sendReply(Client *client, std::string code, std::vector<std::string> params, std::string msg);
-
+        void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
+        void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string message);
 
         int listener;
         int fd_size;

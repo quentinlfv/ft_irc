@@ -97,9 +97,10 @@ class Server
         void    cmdPing(Client *client, std::vector<std::string> params);
         void    cmdPong(Client *client, std::vector<std::string> params);
         void    cmdPrivMsg(Client *client, std::vector<std::string> params);
+        void    cmdWhoIs(Client *client, std::vector<std::string> params);
 
         void    sendWelcome(Client *client);
-        void    sendReply(Client *client, std::string code, std::string msg);
+        void    sendReply(Client *client, std::string code, std::vector<std::string> params, std::string msg);
 
 
         int listener;

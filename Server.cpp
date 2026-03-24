@@ -348,6 +348,11 @@ void    Server::cmdCap(Client *client, std::vector<std::string> params) {
 //Set Nickname
 void    Server::cmdNick(Client *client, std::vector<std::string> params) {
     std::cout << "NICK command called" << std::endl;
+    if (!client->getStatePass())
+    {
+        std::cout << "You must find first the good password" << std::endl;
+        return ;
+    }
     if (!isNickValid(params[0])) {
         std::cout << "NICK is not valid" << std::endl;
         client->setNick("");
@@ -430,15 +435,15 @@ void    Server::cmdPrivMsg(Client *client, std::vector<std::string> params) {
         if (channel_list[i]->getName() == params[0])
         {
             for (size_t j = 0; j < channel_list[i]->_users.size(); j++) {
-                if (client != channel_list[i]->_users[j]) {
+                if (channel_list[i]->is_in_list(client, channel_list[i]->_users) && client != channel_list[i]->_users[j]) {
                     if (send(channel_list[i]->_users[j]->getFd(), params[1].c_str(), params[1].size(), 0) == -1)
                         perror("send");
                     if (send(channel_list[i]->_users[j]->getFd(), "\r\n", 2, 0) == -1)
                         perror("send");
-                    std::cout << params[1] << " sent to " << clients[i]->getFd() << std::endl;
+                    std::cout << params[1] << " sent to " << channel_list[i]->_users[j]->getFd() << std::endl;
                 }
             }
-            //return;
+            break;
         }
     }
     (void)client;
@@ -481,7 +486,7 @@ void    Server::cmdJoin(Client *client, std::vector<std::string> params)
     if (!existing_channel(params[0], channel_list))
     {
         Channel *new_channel = new Channel(params[0]);
-        std::cout << params[0] << " is a new channel." << std::endl;
+        sendReply(client, RPL_CREATED, new_channel->getName() + " has been created.");
         channel_list.push_back(new_channel);
         new_channel->_users.push_back(client);
         new_channel->_operator.push_back(client);

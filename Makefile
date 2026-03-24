@@ -3,8 +3,8 @@ SRCS		= main.cpp \
 			Server.cpp \
 			Channel.cpp \
 			Client.cpp \
-			utils.cpp \
-			parsing.cpp
+			parsing.cpp \
+			utils.cpp
 		
 				
 				

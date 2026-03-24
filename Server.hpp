@@ -98,10 +98,11 @@ class Server
         void    cmdPing(Client *client, std::vector<std::string> params);
         void    cmdPong(Client *client, std::vector<std::string> params);
         void    cmdPrivMsg(Client *client, std::vector<std::string> params);
+        void    cmdWhoIs(Client *client, std::vector<std::string> params);
         void    cmdJoin(Client *client, std::vector<std::string> params);
 
-        void    sendWelcome(Client *client);
-        void    sendReply(Client *client, std::string code, std::string msg);
+        void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
+        void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string message);
         void    removeClient(Client *client);
 
 

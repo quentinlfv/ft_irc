@@ -239,12 +239,12 @@ void Server::handle_client_data(int listener, int *fd_count,
             if (it_cmd != _commands.end()) {
                         (this->*(it_cmd->second))(sender_client, parsed_msg[i].params);
             }
-            /*else {
+            else {
                 std::vector<std::string> tmp;
                 tmp.push_back(parsed_msg[i].command);
                 sendReplyFromServer(sender_client, ERR_UNKNOWNCOMMAND, tmp, "Unknown command");
                 
-            }*/
+            }
         }
 
         // printf("%d | %d | %d\n", sender_client->getStatePass(), sender_client->getStateHasNick(), sender_client->getStateHasUser());
@@ -262,6 +262,8 @@ void Server::handle_client_data(int listener, int *fd_count,
         // std::cout << "pollserver: recv from fd " << sender_fd << ":" << buf << std::endl;
         printf("pollserver: recv from fd %d: %.*s", sender_fd,
                 nbytes, buf);
+        if (std::string(buf, nbytes).find("\r\n") == std::string::npos)
+            std::cout << "\n";
     //     // Send to everyone!
     //     for(int j = 0; j < *fd_count; j++) {
     //         int dest_fd = pfds[j].fd;
@@ -429,7 +431,7 @@ void    Server::cmdPrivMsg(Client *client, std::vector<std::string> params) {
         if (channel_list[i]->getName() == params[0]) {
             for (size_t j = 0; j < channel_list[i]->_users.size(); j++) {
                 if (channel_list[i]->is_in_list(client, channel_list[i]->_users) && client != channel_list[i]->_users[j]) {
-                    sendReplyFromClient(client, clients[i], "PRIVMSG", params[1]);
+                    sendReplyFromClient(client, channel_list[i]->_users[j], "PRIVMSG", params[1]);
                 }
             }
             break;

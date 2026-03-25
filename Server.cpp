@@ -11,6 +11,7 @@ Server::Server(): _name("ircserver"), _server_password("password"){
    _commands["PRIVMSG"] = &Server::cmdPrivMsg;
    _commands["WHOIS"] = &Server::cmdWhoIs;
    _commands["NOTICE"] = &Server::cmdNotice;
+   _commands["JOIN"] = &Server::cmdJoin;
 
     fd_size = 5;
     fd_count = 0;
@@ -31,10 +32,21 @@ Server::Server(): _name("ircserver"), _server_password("password"){
 
     fd_count = 1; // For the listener
 
-    puts("pollserver: waiting for connections...");
+    puts("pollserver: waiting for connections...");    size_t i = 0;
+    while (i < clients.size())
+        delete clients[i++];
+    i = 0;
+    while (i < channel_list.size())
+        delete channel_list[i++];
 }
 
 Server::~Server() {
+        size_t i = 0;
+    while (i < clients.size())
+        delete clients[i++];
+    i = 0;
+    while (i < channel_list.size())
+        delete channel_list[i++];
     free(pfds);
 }
 
@@ -177,6 +189,15 @@ void Server::handle_client_data(int listener, int *fd_count,
 
     int sender_fd = pfds[*pfd_i].fd;
 
+    Client *sender_client;
+
+    for (size_t i = 0; i < clients.size(); i++) {
+        if (clients[i]->getFd() == sender_fd) {
+            sender_client = clients[i];
+            break;
+        }
+    }
+
     if (nbytes <= 0) { // Got error or connection closed by client
         if (nbytes == 0) {
             // Connection closed
@@ -188,6 +209,9 @@ void Server::handle_client_data(int listener, int *fd_count,
         close(pfds[*pfd_i].fd); // Bye!
 
         del_from_pfds(pfds, *pfd_i, fd_count);
+
+        removeClient(sender_client);
+        // std::cout << "clients.size() = " << clients.size() << std::endl;
 
         // reexamine the slot we just deleted
         (*pfd_i)--;
@@ -202,24 +226,7 @@ void Server::handle_client_data(int listener, int *fd_count,
         // std::cout << "STD::STRING " << data << " END "<< std::endl;
         std::vector<Message> parsed_msg = parseMessage(data);
         
-        
-        // for (size_t i = 0; i < parsed_msg_str.size(); i++) {
-        //     std::cout << "command " << i << " > " << parsed_msg_str[i].command << std::endl;
-        // for (int j = 0; parsed_msg[i]->params[j] != NULL; j++) {
-        //         std::cout << "params " << j << " > " << parsed_msg_str[i].params[j] << std::endl;
-        //     }
-        // }
-        
-        
 
-        Client *sender_client;
-
-        for (size_t i = 0; i < clients.size(); i++) {
-            if (clients[i]->getFd() == sender_fd) {
-                sender_client = clients[i];
-                break;
-            }
-        }
         //call CMD function
         for (size_t i = 0; i < parsed_msg.size(); i++) {
 
@@ -234,7 +241,6 @@ void Server::handle_client_data(int listener, int *fd_count,
             }
         }
 
-        // printf("%d | %d | %d\n", sender_client->getStatePass(), sender_client->getStateHasNick(), sender_client->getStateHasUser());
         
         //Set registered and send Welcome message
         if (!sender_client->getStateRegister() && sender_client->getStateHasNick()
@@ -289,7 +295,6 @@ void Server::process_connections(int listener, int *fd_count, int *fd_size,
 
 
 
-
 std::vector<Message>parseMessage(std::string data)
 {
     std::vector<Message>messages;
@@ -304,9 +309,9 @@ std::vector<Message>parseMessage(std::string data)
     }
     for (size_t i = 0; i < messages.size(); i++)
     {
-            std::string msg = messages[i].raw;
-            // std::cout << "RAW > " << msg << std::endl;
-            std::string trailing;
+        std::string msg = messages[i].raw;
+        // std::cout << "RAW > " << msg << std::endl;
+        std::string trailing;
         pos = msg.find(" :");
         if (pos != std::string::npos) {
             trailing = msg.substr(pos + 2);
@@ -317,128 +322,16 @@ std::vector<Message>parseMessage(std::string data)
         messages[i].command = msg.substr(0, pos);
         // std::cout << "COMMAND > " << messages[i].command << std::endl;
         msg.erase(0, pos + 1);
-
+        
         std::stringstream ss(msg);
         std::string word;
         while (ss >> word)
-            messages[i].params.push_back(word);
+        messages[i].params.push_back(word);
         if (!trailing.empty())
-            messages[i].params.push_back(trailing);
-        // for (size_t j = 0; j < messages[i].params.size(); j++) {
-        //     std::cout << "PARAMS " << j << " > " << messages[i].params[j] << std::endl;
-        // }
-    }
-
-    return messages;
-}
-
-//Send by client on first connexion, ignore it
-void    Server::cmdCap(Client *client, std::vector<std::string> params) {
-    (void)client;
-    (void)params;
-    std::cout << "CAP command called" << std::endl;
-}
-//Set Nickname
-void    Server::cmdNick(Client *client, std::vector<std::string> params) {
-    std::cout << "NICK command called" << std::endl;
-    if (!isNickValid(params[0])) {
-        std::cout << "NICK is not valid" << std::endl;
-        sendReplyFromServer(client, ERR_ERRONUSNICKNAME,  params, "Erroneous nickname");
-        return ; 
-    }
-    if (isNickInUse(params[0], client->getFd(), clients)) {
-        sendReplyFromServer(client, ERR_NICKNAMEINUSE, params, "Nickname is already in use");
-        return ;
-    }
-    client->setNick(params[0]);
-    if (!client->getStateHasNick())
-        client->setStateHasNick(true);
-}
-//See if it match with server password 
-void    Server::cmdPass(Client *client, std::vector<std::string> params) {
-    std::cout << "PASS command calDoit ressembler à un hostname oled" << std::endl;
-    if (this->_server_password == params[0])
-        client->setStatePass(true);
-    else {
-        sendReplyFromServer(client, ERR_PASSWDMISMATCH, params, "Password incorrect");
-    }
-}
-//Set User <user><hostname><servername>:<realname>
-void    Server::cmdUser(Client *client, std::vector<std::string> params) {
-    client->setUsername(params[0]);
-    client->setHostname(params[1]);
-    client->setServername(params[2]);
-    client->setRealname(params[3]);
-    client->setStateHasUser(true);
-    std::cout << "USER command called" << std::endl;
-}
-//If client send PING answer with PONG
-void    Server::cmdPing(Client *client, std::vector<std::string> params) {
-    char msg[] = ":ircserver PONG :ircserver\r\n";
-    if (send(client->getFd(), msg, strlen(msg), 0) == -1)
-        perror("send");
-    std::cout << "PING command called" << std::endl;
-    (void)params;
-}
-//
-void    Server::cmdPong(Client *client, std::vector<std::string> params) {
-    std::cout << "PONG command called" << std::endl;
-    (void)params;
-    (void)client;
-}
-
-//Send message to a target : PRIVMSG <target>:<text>
-void    Server::cmdPrivMsg(Client *client, std::vector<std::string> params) {
-    for (size_t i = 0; i < clients.size(); i++) {
-        if (clients[i]->getNick() == params[0]) {
-            sendReplyFromClient(client, clients[i], "PRIVMSG", params[1]);
-            return ;
-        }
-    }
-    std::vector<std::string> tmp;
-    tmp.push_back(params[0]);
-    sendReplyFromServer(client, ERR_NOSUCHNICK, tmp, "No such nick/channel");
-}
-
-void    Server::cmdNotice(Client *client, std::vector<std::string> params) {
-    for (size_t i = 0; i < clients.size(); i++) {
-        if (clients[i]->getNick() == params[0]) {
-            sendReplyFromClient(client, clients[i], "NOTICE", params[1]);
-            break;
-        }
+        messages[i].params.push_back(trailing);
     }
     
-}
-
-
-
-// WHOIS cmd need to be answered with RPL_WHOISUSER, RPL_WHOISSERVER and RPL_ENDOFWHOIS
-void    Server::cmdWhoIs(Client *client, std::vector<std::string> params) {
-
-    Client *user;
-    std::vector<Client *>::iterator it = clients.begin();
-    while (it != clients.end()) {
-        if (params[0] == (*it)->getNick())
-            user = (*it);
-        it++;
-    }
-    if (it == clients.end()) {
-        std::vector<std::string> tmp;
-        tmp.push_back(params[0]);
-        sendReplyFromServer(client, ERR_NOSUCHNICK, tmp, "No such nick/channel");
-        return ;
-    }
-    std::vector<std::string> params_user;
-    params_user.push_back(user->getNick());
-    params_user.push_back(user->getUsername());
-    params_user.push_back(user->getHostname());
-    sendReplyFromServer(client, RPL_WHOISUSER, params_user, user->getRealname());
-    std::vector<std::string> params_server;
-    params_server.push_back(user->getNick());
-    params_server.push_back(_name);
-    sendReplyFromServer(client, RPL_WHOISSERVER, params_server, "Simple IRC server");
-    params_server.erase(params_server.end());
-    sendReplyFromServer(client, RPL_ENDOFWHOIS, params_server, "End of WHOIS list");
+    return messages;
 }
 
 void    Server::sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params,std::string trailing)
@@ -447,24 +340,58 @@ void    Server::sendReplyFromServer(Client *client, std::string code, std::vecto
     for (size_t i = 0; i < params.size(); i++) {
         params_str = params_str + params[i];
         if (i + 1 != params.size())
-            params_str = params_str + " ";
+        params_str = params_str + " ";
     }
     std::string reply = ":ircserver " + code + " " + client->getNick() ;\
     if (!params.empty())
-        reply = reply + " " + params_str;
+    reply = reply + " " + params_str;
     reply = reply + " :" + trailing + "\r\n";
     std::cout << "SEND >" << reply << std::endl;
     if (send(client->getFd(), reply.c_str(), reply.size(), 0) == -1)
-        perror("send"); 
+    perror("send"); 
 }
 
-void    Server::sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string message)
+void    Server::sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message)
 {
     std::string reply;
     reply = ":" + sender->getNick() + "!" + sender->getUsername() + "@" + sender->getHostname();
-    reply = reply + " " + command + " " + receiver->getNick() +  " :" + message + "\r\n";
+    reply += " " + command;
+    reply += " " + target;
+    if (!message.empty())
+        reply += " :" + message;
+    reply = reply + "\r\n";
     std::cout << "SEND >" << reply << std::endl;
     std::cout << "FD > " << receiver->getFd() << "> NICK > " << receiver->getNick() << std::endl;
     if(send(receiver->getFd(), reply.c_str(), reply.size(), 0) == -1)
-        perror("send");
+    perror("send");
+}
+
+void    Server::removeClient(Client *client)
+{
+    std::vector<Channel *>::iterator it = channel_list.begin();
+    std::vector<Client *>::iterator it2 = clients.begin();
+    
+    while (it != channel_list.end())
+    {
+        if ((*it)->is_in_list(client, (*it)->_users))
+        (*it)->remove_from_channel(client);
+        it++;
+    }
+    while (it2 != clients.end() && *it2 != client)
+    it2++;
+    if (it2 != clients.end())
+    clients.erase(it2);
+    delete client;
+}
+
+Channel *Server::findChannel(const std::string name)
+{
+    std::vector<Channel *>::iterator it = channel_list.begin();
+    while (it != channel_list.end())
+    {
+        if ((*it)->getName() == name)
+            return (*it);
+        it++;
+    }
+    return (NULL);
 }

@@ -17,6 +17,7 @@
 #include <vector>
 #include <map>
 #define PORT "6667"
+#include "Channel.hpp"
 #include "Client.hpp"
 #include "utils.hpp"
 
@@ -33,6 +34,8 @@
 #define RPL_NOTOPIC "331" 
 #define RPL_TOPIC "332"
 #define RPL_INVITING "341"
+#define RPL_NAMREPLY "353"
+#define RPL_ENDOFNAMES "366"
 #define RPL_YOUROPER "381"
 
 #define ERR_NOSUCHNICK "401"
@@ -99,10 +102,15 @@ class Server
         void    cmdPrivMsg(Client *client, std::vector<std::string> params);
         void    cmdWhoIs(Client *client, std::vector<std::string> params);
         void    cmdNotice(Client *client, std::vector<std::string> params);
+        void    cmdJoin(Client *client, std::vector<std::string> params);
 
-        void    sendWelcome(Client *client);
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
-        void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string message);
+        void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);
+        void    removeClient(Client *client);
+        void    sendJoinToChan(Client *client, Channel *channel);
+        Channel    *createChannel(Client *client, const std::string name);
+        Channel     *findChannel(const std::string name);
+        void    sendUsersInChannel(Client *client, Channel *channel);
 
         int listener;
         int fd_size;
@@ -110,6 +118,7 @@ class Server
 
         struct pollfd *pfds;
         std::vector<Client *> clients;
+        std::vector<Channel *> channel_list;
         std::map<std::string, void(Server::*)(Client *, std::vector<std::string>)> _commands;
 
     private :
@@ -118,5 +127,7 @@ class Server
 };
 
 std::vector<Message> parseMessage(std::string data);
+bool is_digit(const char *av);
+bool nickname_in_list(const std::string nickname, std::vector<Client *> clients);
 
 #endif

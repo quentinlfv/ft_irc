@@ -2,7 +2,9 @@ NAME		= irc
 SRCS		= main.cpp \
 			Server.cpp \
 			Client.cpp \
-			utils.cpp
+			utils.cpp \
+			Channel.cpp \
+			Commands.cpp
 		
 				
 				

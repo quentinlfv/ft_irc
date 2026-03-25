@@ -103,13 +103,16 @@ class Server
         void    cmdWhoIs(Client *client, std::vector<std::string> params);
         void    cmdNotice(Client *client, std::vector<std::string> params);
         void    cmdJoin(Client *client, std::vector<std::string> params);
+        void    cmdKick(Client *client, std::vector<std::string> params);
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
         void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);
         void    removeClient(Client *client);
         void    sendJoinToChan(Client *client, Channel *channel);
+        void    sendToChan(Client *client, Channel *channel, std::string command, std::string message);
         Channel    *createChannel(Client *client, const std::string name);
         Channel     *findChannel(const std::string name);
+        Client *findClient(std::vector<Client *> array, std::string name);
         void    sendUsersInChannel(Client *client, Channel *channel);
 
         int listener;

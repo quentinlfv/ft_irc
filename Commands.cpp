@@ -61,6 +61,10 @@ void    Server::cmdPong(Client *client, std::vector<std::string> params) {
 
 //Send message to a target : PRIVMSG <target>:<text>
 void    Server::cmdPrivMsg(Client *client, std::vector<std::string> params) {
+    if (params[1].empty()) {
+        sendReplyFromServer(client, ERR_NOTEXTTOSEND, std::vector<std::string>(), "No text to send");
+        return ;
+    }
     for (size_t i = 0; i < clients.size(); i++) {
         if (clients[i]->getNick() == params[0]) {
             sendReplyFromClient(client, clients[i], "PRIVMSG", clients[i]->getNick(), params[1]);
@@ -137,6 +141,46 @@ void    Server::cmdJoin(Client *client, std::vector<std::string> params)
         sendUsersInChannel(client, channel);
 }
 
+void    Server::cmdKick(Client *client, std::vector<std::string> params)
+{
+    if (params.size() < 2) {
+        std::vector<std::string> tmp;
+        tmp.push_back("KICK");
+        sendReplyFromServer(client, ERR_NEEDMOREPARAMS, tmp, "Not enough parameters");
+        return ;
+    }
+    Channel *channel = findChannel(params[0]);
+    if (!channel) {
+        std::vector<std::string> tmp;
+        tmp.push_back("KICK");
+        sendReplyFromServer(client, ERR_NOSUCHSERVER, tmp, "No such channel");
+        return;
+    }
+    if (!findClient(channel->_operator, client->getNick())) {
+        std::vector<std::string> tmp;
+        tmp.push_back(client->getNick());
+        tmp.push_back(channel->getName());
+        sendReplyFromServer(client, ERR_CHANOPRIVSNEEDED, tmp, "You're not channel operator");
+        return ;
+    }
+    Client *kick = findClient(channel->_users, params[1]);
+    if (!kick) {
+        std::vector<std::string> tmp;
+        tmp.push_back(params[1]);
+        tmp.push_back(channel->getName());
+        sendReplyFromServer(client, ERR_USERNOTINCHANNEL, tmp, "They aren't on that channel");
+        return ;
+    }
+    std::string message = params[1];
+    if (!params[2].empty())
+        message += " :" + params[2];
+    sendToChan(client, channel, "KICK", message);
+    std::vector<Client *>::iterator it = channel->_users.begin();
+    while ((*it)->getNick() != kick->getNick())
+        it++;
+    channel->_users.erase(it);
+}
+
 Channel    *Server::createChannel(Client *client, std::string name)
 {
     Channel *new_channel = new Channel(name);
@@ -155,11 +199,22 @@ void    Server::sendJoinToChan(Client *client, Channel *channel)
     }
 }
 
+void    Server::sendToChan(Client *client, Channel *channel, std::string command, std::string message)
+{
+    std::vector<Client *>::iterator it = channel->_users.begin();
+    while (it != channel->_users.end()) {
+        sendReplyFromClient(client, (*it), command, channel->getName(), message);
+        it++;
+    }
+}
+
 void    Server::sendUsersInChannel(Client *client, Channel *channel)
 {
     std::vector<Client *>::iterator it = channel->_users.begin();
     std::string list;
     while (it != channel->_users.end()) {
+        if (findClient(channel->_operator, (*it)->getNick()))
+            list += "@";
         list += (*it)->getNick();
         it++;
         if (it != channel->_users.end())

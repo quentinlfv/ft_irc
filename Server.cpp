@@ -12,6 +12,7 @@ Server::Server(): _name("ircserver"), _server_password("password"){
    _commands["WHOIS"] = &Server::cmdWhoIs;
    _commands["NOTICE"] = &Server::cmdNotice;
    _commands["JOIN"] = &Server::cmdJoin;
+   _commands["KICK"] = &Server::cmdKick;
 
     fd_size = 5;
     fd_count = 0;
@@ -390,6 +391,16 @@ Channel *Server::findChannel(const std::string name)
     while (it != channel_list.end())
     {
         if ((*it)->getName() == name)
+            return (*it);
+        it++;
+    }
+    return (NULL);
+}
+
+Client *Server::findClient(std::vector<Client *> array, std::string name) {
+    std::vector<Client *>::iterator it = array.begin();
+    while (it != array.end()) {
+        if ((*it)->getNick() == name)
             return (*it);
         it++;
     }

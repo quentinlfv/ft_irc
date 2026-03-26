@@ -1,10 +1,11 @@
 NAME		= ircserv
 SRCS		= main.cpp \
 			Server.cpp \
-			Channel.cpp \
 			Client.cpp \
+			utils.cpp \
+			Channel.cpp \
 			parsing.cpp \
-			utils.cpp
+			Commands.cpp
 		
 				
 				

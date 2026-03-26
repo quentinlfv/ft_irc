@@ -15,16 +15,18 @@ void sig_handler(int sig)
 int main(int argc, char **argv)
 {
     signal(SIGINT, sig_handler);
-    if (argc != 3)
+    if (argc < 3)
     {
-        std::cout << "You must have a port and a password. For example : ./ircserv 4040 new_server" << std::endl;
+        std::cerr << "Usage: ./ircserv <port> <password>" << std::endl;
         return 1;
     }
-    if (!is_digit(argv[1]))
+    int port = atoi(argv[1]);
+    if (port <= 1024 || port > 65535)
     {
-        std::cout << "The port must contain only digits." << std::endl;
+        std::cerr << "Error: invalid port" << std::endl;
         return 1;
     }
+
     Server serv(argv[1], argv[2]);
 
     while (get_running()) {

@@ -34,6 +34,8 @@
 #define RPL_NOTOPIC "331" 
 #define RPL_TOPIC "332"
 #define RPL_INVITING "341"
+#define RPL_NAMREPLY "353"
+#define RPL_ENDOFNAMES "366"
 #define RPL_YOUROPER "381"
 
 #define ERR_NOSUCHNICK "401"
@@ -77,7 +79,7 @@ typedef struct Message
 class Server
 {
     public :
-        Server(const char *port, const char *password);
+        Server(std::string port, std::string password);
         ~Server();
 
         const char *inet_ntop2(void *addr, char *buf, size_t size);
@@ -99,11 +101,21 @@ class Server
         void    cmdPong(Client *client, std::vector<std::string> params);
         void    cmdPrivMsg(Client *client, std::vector<std::string> params);
         void    cmdWhoIs(Client *client, std::vector<std::string> params);
+        void    cmdNotice(Client *client, std::vector<std::string> params);
         void    cmdJoin(Client *client, std::vector<std::string> params);
+        void    cmdKick(Client *client, std::vector<std::string> params);
+        void    cmdInvite(Client *client, std::vector<std::string> params);
+        void    cmdTopic(Client *client, std::vector<std::string> params);
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
-        void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string message);
+        void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);
         void    removeClient(Client *client);
+        void    sendJoinToChan(Client *client, Channel *channel);
+        void    sendToChan(Client *client, Channel *channel, std::string command, std::string message);
+        Channel *createChannel(Client *client, const std::string name);
+        Channel *findChannel(const std::string name);
+        Client  *findClient(std::vector<Client *> array, std::string name);
+        void    sendUsersInChannel(Client *client, Channel *channel);
 
 
         int listener;
@@ -112,8 +124,8 @@ class Server
 
         struct pollfd *pfds;
         std::vector<Client *> clients;
-        std::map<std::string, void(Server::*)(Client *, std::vector<std::string>)> _commands;
         std::vector<Channel *> channel_list;
+        std::map<std::string, void(Server::*)(Client *, std::vector<std::string>)> _commands;
 
     private :
         std::string _name;

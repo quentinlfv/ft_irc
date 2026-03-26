@@ -12,14 +12,17 @@ class Channel
         Channel(std::string name);
         ~Channel();
         std::string getName() const;
-        void execCommand(const std::string command);
-        bool is_in_list(const Client *client, std::vector<Client *> client_list);
-        void remove_from_channel(const Client *client);
+        void        execCommand(const std::string command);
+        bool        is_in_list(const Client *client, std::vector<Client *> client_list);
+        void        remove_from_channel(const Client *client);
+        std::string topic;
+        bool        inviteOnly;
 
         std::vector<Client *> _operator;
         std::vector<Client *> _users;
         std::vector<Client *> _invite;
         std::vector<Client *> _voice;
+
     private :
 
     std::string _name;

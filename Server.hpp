@@ -77,7 +77,7 @@ typedef struct Message
 class Server
 {
     public :
-        Server();
+        Server(const char *port, const char *password);
         ~Server();
 
         const char *inet_ntop2(void *addr, char *buf, size_t size);
@@ -117,6 +117,7 @@ class Server
 
     private :
         std::string _name;
+        std::string _port;
         std::string _server_password;
 };
 

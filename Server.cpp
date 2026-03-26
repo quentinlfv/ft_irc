@@ -226,7 +226,6 @@ void Server::handle_client_data(int listener, int *fd_count,
         std::vector<Message> parsed_msg = parseMessage(buffer);
         sender_client->appendBuffer(buffer); // keep incomplete leftover for next recv
 
-
         //call CMD function
         for (size_t i = 0; i < parsed_msg.size(); i++) {
 
@@ -238,7 +237,6 @@ void Server::handle_client_data(int listener, int *fd_count,
                 std::vector<std::string> tmp;
                 tmp.push_back(parsed_msg[i].command);
                 sendReplyFromServer(sender_client, ERR_UNKNOWNCOMMAND, tmp, "Unknown command");
-                
             }
         }
 
@@ -254,7 +252,7 @@ void Server::handle_client_data(int listener, int *fd_count,
         printf("pollserver: recv from fd %d: %.*s", sender_fd,
                 nbytes, buf);
         if (std::string(buf, nbytes).find("\r\n") == std::string::npos)
-            std::cout << "\n";
+            std::cout << std::endl;
     //     // Send to everyone!
     //     for(int j = 0; j < *fd_count; j++) {
     //         int dest_fd = pfds[j].fd;
@@ -323,7 +321,7 @@ void    Server::sendReplyFromClient(Client *sender, Client *receiver, std::strin
     std::cout << "SEND >" << reply << std::endl;
     std::cout << "FD > " << receiver->getFd() << "> NICK > " << receiver->getNick() << std::endl;
     if(send(receiver->getFd(), reply.c_str(), reply.size(), 0) == -1)
-    perror("send");
+        std::cerr << "send failed" << std::endl;
 }
 
 //Send message to a target : PRIVMSG <target>:<text>

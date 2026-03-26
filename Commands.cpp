@@ -16,7 +16,7 @@ void    Server::cmdCap(Client *client, std::vector<std::string> params) {
 void    Server::cmdNick(Client *client, std::vector<std::string> params) {
     std::cout << "NICK command called" << std::endl;
     if (!isNickValid(params[0])) {
-        std::cout << "NICK is not valid" << std::endl;
+        std::cerr << "NICK is not valid" << std::endl;
         sendReplyFromServer(client, ERR_ERRONUSNICKNAME,  params, "Erroneous nickname");
         return ; 
     }
@@ -42,7 +42,7 @@ void    Server::cmdPass(Client *client, std::vector<std::string> params) {
 void    Server::cmdUser(Client *client, std::vector<std::string> params) {
     if (params.size() != 4)
     {
-        std::cout << "You must have 4 arguments." << std::endl;
+        std::cerr << "You must have 4 arguments." << std::endl;
         return ;
     }
     client->setUsername(params[0]);
@@ -57,7 +57,7 @@ void    Server::cmdUser(Client *client, std::vector<std::string> params) {
 void    Server::cmdPing(Client *client, std::vector<std::string> params) {
     char msg[] = ":ircserver PONG :ircserver\r\n";
     if (send(client->getFd(), msg, strlen(msg), 0) == -1)
-        perror("send");
+        std::cerr << "send failed" << std::endl;
     std::cout << "PING command called" << std::endl;
     (void)params;
 }

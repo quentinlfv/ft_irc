@@ -24,7 +24,7 @@ Server::Server(std::string port, std::string password): _name("ircserver"), _por
     listener = get_listener_socket();
 
     if (listener == -1) {
-        fprintf(stderr, "error getting listening socket\n");
+        std::cerr << "error getting listening socket" << std::endl;
         exit(1);
     }
 
@@ -35,7 +35,7 @@ Server::Server(std::string port, std::string password): _name("ircserver"), _por
 
     fd_count = 1; // For the listener
 
-    puts("pollserver: waiting for connections...");
+    std::cout << "pollserver: waiting for connections..." << std::endl;
 }
 
 Server::~Server() {

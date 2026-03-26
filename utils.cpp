@@ -21,16 +21,16 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 		return (NULL);
 	if (start > ft_strlen(s))
 	{
-		str = (char *)malloc(sizeof(char) * 1);
+		str = new char;
 		if (!str)
 			return (NULL);
 		str[0] = 0;
 		return (str);
 	}
 	else if (len > ft_strlen(s) - start)
-		str = (char *)malloc(sizeof(char) * (ft_strlen(s) - start + 1));
+		str = new char[ft_strlen(s) - start + 1];
 	else
-		str = (char *)malloc(sizeof(char) * (len + 1));
+		str = new char[len + 1];
 	if (!str)
 		return (NULL);
 	while (i < len && s[start])
@@ -71,7 +71,7 @@ char	**ft_split(char const *s, char c)
 	i = 0;
 	j = 0;
 	k = 0;
-	str = (char **)malloc(sizeof(char *) * (strnbr(s, c) + 1));
+	str = new char*[strnbr(s, c) + 1];
 	if (!str)
 		return (NULL);
 	while (i < strnbr(s, c))
@@ -96,7 +96,7 @@ char	*ft_strjoin_irc(char const *s1, char const *s2)
 	size_t		i;
 	size_t		j;
 
-	str = (char *)malloc(sizeof(char) * (ft_strlen(s1) + ft_strlen(s2) + 2));
+	str = new char[ft_strlen(s1) + ft_strlen(s2) + 2];
 	if (!str)
 		return (NULL);
 	i = 0;
@@ -173,7 +173,7 @@ char	**ft_split_pattern(char const *s, const char *patt)
 
 	// printf("%s\n", s);
 	// printf("strnbr_pattern > %d\n", strnbr_pattern(s, patt));
-	str = (char **)malloc(sizeof(char *) * (strnbr_pattern(s, patt) + 1));
+	str = new char*[strnbr_pattern(s, patt) + 1];
 	if (!str)
 		return (NULL);
 	while (i < strnbr_pattern(s, patt))
@@ -228,7 +228,7 @@ char	**ft_split_msg(char const *s, char c)
 	i = 0;
 	j = 0;
 	k = 0;
-	str = (char **)malloc(sizeof(char *) * (strnbr_msg(s, c) + 1));
+	str = new char*[strnbr_msg(s, c) + 1];
 	if (!str)
 		return (NULL);
 	while (i < strnbr_msg(s, c))

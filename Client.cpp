@@ -91,6 +91,11 @@ bool Client::getStateHasUser() {
     return (_has_user);
 }
 
+void    Client::buildPrefix() {
+    prefix = _nick + "!" + _username + "@" + _hostname;
+}
+
+
 bool is_in_charset(int carac, const std::string charset)
 {
     for (size_t i = 0; i < charset.size(); i++)

@@ -13,6 +13,7 @@ Server::Server(): _name("ircserver"), _server_password("password"){
    _commands["NOTICE"] = &Server::cmdNotice;
    _commands["JOIN"] = &Server::cmdJoin;
    _commands["KICK"] = &Server::cmdKick;
+//    _commands["INVITE"] = &Server::cmdInvite;
 
     fd_size = 5;
     fd_count = 0;
@@ -248,6 +249,7 @@ void Server::handle_client_data(int listener, int *fd_count,
                     && sender_client->getStateHasUser() && sender_client->getStatePass()) {
             sender_client->setStateRegister(true);
             sendReplyFromServer(sender_client, RPL_WELCOME, std::vector<std::string>(), "Welcome to the Internet Relay Network");
+            sender_client->buildPrefix();
             std::cout << "Welcome Message sent to "  << sender_client->getRealname() << " fd "  << sender_client->getFd() << std::endl; 
         }
 
@@ -304,6 +306,7 @@ std::vector<Message>parseMessage(std::string data)
     while ((pos = data.find("\r\n")) != std::string::npos)
     {
         Message tmp;
+        void    sendJoinToChan(Client *client, Channel *channel);
         tmp.raw = data.substr(0, pos);
         messages.push_back(tmp);
         data.erase(0, pos + 2);
@@ -345,7 +348,7 @@ void    Server::sendReplyFromServer(Client *client, std::string code, std::vecto
     }
     std::string reply = ":ircserver " + code + " " + client->getNick() ;\
     if (!params.empty())
-    reply = reply + " " + params_str;
+        reply = reply + " " + params_str;
     reply = reply + " :" + trailing + "\r\n";
     std::cout << "SEND >" << reply << std::endl;
     if (send(client->getFd(), reply.c_str(), reply.size(), 0) == -1)
@@ -366,6 +369,37 @@ void    Server::sendReplyFromClient(Client *sender, Client *receiver, std::strin
     if(send(receiver->getFd(), reply.c_str(), reply.size(), 0) == -1)
     perror("send");
 }
+
+void    Server::sendToClient(Client *client, std::string message) {
+    std::cout << "SEND >" << message << std::endl;
+    if(send(client->getFd(), message.c_str(), message.size(), 0) == -1)
+        perror("send");
+}
+
+void    Server::sendToChan(Channel *channel, std::string message, Client *exclude)
+{
+    std::vector<Client *>::iterator it = channel->_users.begin();
+    while (it != channel->_users.end()) {
+        if (!(exclude && (*it)->getNick() == exclude->getNick()))
+            sendToClient((*it), message);
+            // sendReplyFromClient(client, (*it), command, channel->getName(), message);
+        it++;
+    }
+}
+
+std::string Server::buildMessage(std::string prefix, std::string command, std::vector<std::string> params, std::string trailing)
+{
+    std::string message;
+    message =  ":" + prefix + " " + command;
+    for (size_t i = 0; i < params.size(); i++) {
+        message += " " + params[i];
+    }
+    if (!trailing.empty())
+        message += " :" + trailing;
+    message += "\r\n";
+    return (message);
+}
+
 
 void    Server::removeClient(Client *client)
 {

@@ -21,6 +21,7 @@
 #include "Client.hpp"
 #include "utils.hpp"
 
+#define IRC "ircserver"
 #define RPL_WELCOME "001"
 #define RPL_YOURHOST "002"
 #define RPL_CREATED "003"
@@ -104,12 +105,15 @@ class Server
         void    cmdNotice(Client *client, std::vector<std::string> params);
         void    cmdJoin(Client *client, std::vector<std::string> params);
         void    cmdKick(Client *client, std::vector<std::string> params);
+        void    cmdInvite(Client *client, std::vector<std::string> params);
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
         void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);
+        std::string buildMessage(std::string prefix, std::string command, std::vector<std::string> params, std::string trailing);
+
         void    removeClient(Client *client);
-        void    sendJoinToChan(Client *client, Channel *channel);
-        void    sendToChan(Client *client, Channel *channel, std::string command, std::string message);
+        void    sendToChan(Channel *channel, std::string message, Client *exclude);
+        void    sendToClient(Client *client, std::string message);
         Channel    *createChannel(Client *client, const std::string name);
         Channel     *findChannel(const std::string name);
         Client *findClient(std::vector<Client *> array, std::string name);

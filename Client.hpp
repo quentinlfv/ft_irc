@@ -11,6 +11,8 @@ class Client
         Client();
         ~Client();
 
+        std::string prefix;
+
         void    setFd(const int fd);
         void    setPfd(struct pollfd *pfd);
         void    setNick(const std::string nick);
@@ -36,7 +38,8 @@ class Client
         bool                        getStateHasUser();
 
 
-        bool handleClientInfo(std::string msg);
+        bool    handleClientInfo(std::string msg);
+        void    buildPrefix();
 
     private :
         int                     _fd;

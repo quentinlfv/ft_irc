@@ -1,9 +1,20 @@
 #include "Server.hpp"
 
-int main(void)
+int main(int argc, char **argv)
 {
-    Server serv;
+    if (argc < 3)
+    {
+        std::cerr << "Usage: ./ircserv <port> <password>" << std::endl;
+        return (1);
+    }
+    int port = atoi(argv[1]);
+    if (port <= 1024 || port > 65535)
+    {
+        std::cerr << "Error: invalid port" << std::endl;
+        return 1;
+    }
 
+    Server serv(argv[1], argv[2]);
 
     for(;;) {
         int poll_count = poll(serv.pfds, serv.fd_count, -1);

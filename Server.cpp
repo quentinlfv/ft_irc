@@ -1,6 +1,6 @@
 #include "Server.hpp"
 
-Server::Server(): _name("ircserver"), _server_password("password"){
+Server::Server(std::string port, std::string password): _name("ircserver"), _server_password(password), _port(port){
 
    _commands["PASS"] = &Server::cmdPass;
    _commands["NICK"] = &Server::cmdNick;
@@ -13,6 +13,8 @@ Server::Server(): _name("ircserver"), _server_password("password"){
    _commands["NOTICE"] = &Server::cmdNotice;
    _commands["JOIN"] = &Server::cmdJoin;
    _commands["KICK"] = &Server::cmdKick;
+   _commands["INVITE"] = &Server::cmdInvite;
+   _commands["TOPIC"]  = &Server::cmdTopic;
 
     fd_size = 5;
     fd_count = 0;
@@ -405,4 +407,102 @@ Client *Server::findClient(std::vector<Client *> array, std::string name) {
         it++;
     }
     return (NULL);
+}
+
+// Commande Invite
+void    Server::cmdInvite(Client *client, std::vector<std::string> params)
+{
+    if (params.size() < 2) {
+        sendReplyFromServer(client, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "INVITE"), "Not enough parameters");
+        return;
+    }
+
+    std::string target_nick = params[0];
+    std::string chan_name   = params[1];
+
+    Channel *chan = NULL;
+    for (size_t i = 0; i < channel_list.size(); i++)
+        if (channel_list[i]->getName() == chan_name) {
+            chan = channel_list[i];
+            break;
+        }
+    if (!chan) {
+        sendReplyFromServer(client, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, chan_name), "No such channel");
+        return;
+    }
+    if (!chan->is_in_list(client, chan->_users)) {
+        sendReplyFromServer(client, ERR_NOTONCHANNEL, std::vector<std::string>(1, chan_name), "You're not on that channel");
+        return;
+    }
+    if (chan->inviteOnly && !chan->is_in_list(client, chan->_operator)) {
+        sendReplyFromServer(client, ERR_CHANOPRIVSNEEDED, std::vector<std::string>(1, chan_name), "You're not channel operator");
+        return;
+    }
+
+    Client *target = NULL;
+    for (size_t i = 0; i < clients.size(); i++)
+        if (clients[i]->getNick() == target_nick) {
+            target = clients[i];
+            break;
+        }
+    if (!target) {
+        sendReplyFromServer(client, ERR_NOSUCHNICK, std::vector<std::string>(1, target_nick), "No such nick");
+        return;
+    }
+    if (chan->is_in_list(target, chan->_users)) {
+        std::vector<std::string> p; p.push_back(target_nick); p.push_back(chan_name);
+        sendReplyFromServer(client, ERR_USERONCHANNEL, p, "is already on channel");
+        return;
+    }
+
+    chan->_invite.push_back(target);
+
+    std::vector<std::string> rpl; rpl.push_back(target_nick); rpl.push_back(chan_name);
+    sendReplyFromServer(client, RPL_INVITING, rpl, "");
+    std::string reply = ":" + client->getNick() + "!" + client->getUsername() + "@" + client->getHostname()
+                  + " INVITE " + target->getNick() + " :" + chan_name + "\r\n";
+    send(target->getFd(), reply.c_str(), reply.size(), 0);
+}
+
+// commande topic
+void    Server::cmdTopic(Client *client, std::vector<std::string> params)
+{
+    if (params.empty()) {
+        sendReplyFromServer(client, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "TOPIC"), "Not enough parameters");
+        return;
+    }
+
+    std::string chan_name = params[0];
+
+    Channel *chan = NULL;
+    for (size_t i = 0; i < channel_list.size(); i++)
+        if (channel_list[i]->getName() == chan_name) { chan = channel_list[i]; break; }
+
+    if (!chan) {
+        sendReplyFromServer(client, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, chan_name), "No such channel");
+        return;
+    }
+    if (!chan->is_in_list(client, chan->_users)) {
+        sendReplyFromServer(client, ERR_NOTONCHANNEL, std::vector<std::string>(1, chan_name), "You're not on that channel");
+        return;
+    }
+    if (params.size() < 2) {
+        if (chan->topic.empty()) {
+            sendReplyFromServer(client, RPL_NOTOPIC, std::vector<std::string>(1, chan_name), "No topic is set");
+        }
+        else {
+            sendReplyFromServer(client, RPL_TOPIC, std::vector<std::string>(1, chan_name), chan->topic);
+        }
+        return;
+    }
+    if (!chan->is_in_list(client, chan->_operator)) {
+        sendReplyFromServer(client, ERR_CHANOPRIVSNEEDED, std::vector<std::string>(1, chan_name), "You're not channel operator");
+        return;
+    }
+    chan->topic = params[1];
+    for (size_t i = 0; i < chan->_users.size(); i++) {
+        std::string reply = ":" + client->getNick() + "!" + client->getUsername() + "@" + client->getHostname()
+                      + " TOPIC " + chan_name + " :" + chan->topic + "\r\n";
+        send(chan->_users[i]->getFd(), reply.c_str(), reply.size(), 0);
+    }
 }

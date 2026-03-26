@@ -3,7 +3,12 @@
 //Send by client on first connexion, ignore it
 void    Server::cmdCap(Client *client, std::vector<std::string> params) {
     (void)client;
-    (void)params;
+    if (params.size() > 0 && params[0] == "LS") {
+        std::string reply = ":ircserver CAP * LS :\r\n";
+        send(client->getFd(), reply.c_str(), reply.size(), 0);
+    } else if (params.size() > 0 && params[0] == "END") {
+        // rien à faire
+    }
     std::cout << "CAP command called" << std::endl;
 }
 

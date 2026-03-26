@@ -79,7 +79,7 @@ typedef struct Message
 class Server
 {
     public :
-        Server();
+        Server(std::string port, std::string   password);
         ~Server();
 
         const char *inet_ntop2(void *addr, char *buf, size_t size);
@@ -104,6 +104,8 @@ class Server
         void    cmdNotice(Client *client, std::vector<std::string> params);
         void    cmdJoin(Client *client, std::vector<std::string> params);
         void    cmdKick(Client *client, std::vector<std::string> params);
+        void    cmdInvite(Client *client, std::vector<std::string> params);
+        void    cmdTopic(Client *client, std::vector<std::string> params);
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
         void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);
@@ -127,6 +129,7 @@ class Server
     private :
         std::string _name;
         std::string _server_password;
+        std::string _port;
 };
 
 std::vector<Message> parseMessage(std::string data);

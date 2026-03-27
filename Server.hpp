@@ -42,6 +42,7 @@
 #define ERR_NOSUCHNICK "401"
 #define ERR_NOSUCHSERVER "402"
 #define ERR_NOSUCHCHANNEL "403"
+#define ERR_CANNOTSENDTOCHAN "404"
 #define ERR_TOOMANYCHANNELS "405"
 #define ERR_TOOMANYTARGETS "407"
 #define ERR_NOORIGIN "409"
@@ -62,6 +63,7 @@
 #define ERR_UNKNOWNMODE "472"
 #define ERR_INVITEONLYCHAN "473"
 #define ERR_BADCHANNELKEY "475"
+#define ERR_BADCHANNELMASK "476"
 #define ERR_NOPRIVILEGES "481"
 #define ERR_CHANOPRIVSNEEDED "482"
 #define ERR_CANTKILLSERVER "483"
@@ -120,6 +122,7 @@ class Server
         Channel     *findChannel(const std::string name);
         Client *findClient(std::vector<Client *> array, std::string name);
         void    sendUsersInChannel(Client *client, Channel *channel);
+        void    broadcastNewNick(Client *client, std::string oldnick, std::string newnick);
 
         int listener;
         int fd_size;
@@ -137,7 +140,5 @@ class Server
 };
 
 std::vector<Message> parseMessage(std::string data);
-bool is_digit(const char *av);
-bool nickname_in_list(const std::string nickname, std::vector<Client *> clients);
 
 #endif

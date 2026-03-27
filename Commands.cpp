@@ -45,11 +45,12 @@ void    Server::cmdUser(Client *client, std::vector<std::string> params) {
 
 //If client send PING answer with PONG
 void    Server::cmdPing(Client *client, std::vector<std::string> params) {
-    char msg[] = ":ircserver PONG :ircserver\r\n";
-    if (send(client->getFd(), msg, strlen(msg), 0) == -1)
-        perror("send");
+    if (params.empty()) {
+        sendToClient(client, buildMessage(IRC, ERR_NOORIGIN, std::vector<std::string>(1, client->getNick()), "No origin specified"));
+        return ;
+    }
+    sendToClient(client, buildMessage(IRC, "PONG", std::vector<std::string>(), params[0]));
     std::cout << "PING command called" << std::endl;
-    (void)params;
 }
 
 //
@@ -67,7 +68,7 @@ void    Server::cmdPrivMsg(Client *client, std::vector<std::string> params) {
     }
     for (size_t i = 0; i < clients.size(); i++) {
         if (clients[i]->getNick() == params[0]) {
-            sendToClient(client, buildMessage(clients[i]->prefix, "PRIVMSG", std::vector<std::string>(1, clients[i]->getNick()), params[1]));
+            sendToClient(clients[i], buildMessage(client->prefix, "PRIVMSG", std::vector<std::string>(1, clients[i]->getNick()), params[1]));
             return ;
         }
     }
@@ -81,13 +82,17 @@ void    Server::cmdPrivMsg(Client *client, std::vector<std::string> params) {
 }
 
 void    Server::cmdNotice(Client *client, std::vector<std::string> params) {
-    for (size_t i = 0; i < clients.size(); i++) {
-        if (clients[i]->getNick() == params[0]) {
-            sendReplyFromClient(client, clients[i], "NOTICE", std::string(),params[1]);
-            break;
-        }
+    if (params.size() < 2)
+        return ;
+    Client *receiver = findClient(clients, params[0]);
+    if (receiver) {
+        sendToClient(receiver, buildMessage(client->prefix, "NOTICE", std::vector<std::string>(1, receiver->getNick()), params[1]));
+        return ;
     }
-    
+    Channel * chan = findChannel(params[0]);
+    if (chan) {
+        sendToChan(chan, buildMessage(client->prefix, "NOTICE", std::vector<std::string>(1, chan->getName()), params[1]), client);
+    }
 }
 
 // WHOIS cmd need to be answered with RPL_WHOISUSER, RPL_WHOISSERVER and RPL_ENDOFWHOIS
@@ -167,54 +172,86 @@ void    Server::cmdKick(Client *client, std::vector<std::string> params)
     channel->_users.erase(it);
 }
 
-// void    Server::cmdInvite(Client *client, std::vector<std::string> params)
-// {
-//     // A GERER LE MODE +i
-//     Channel *channel = findChannel(params[1]);
-//     if (!channel) {
-//         std::vector<std::string> tmp;
-//         tmp.push_back(params[1]);
-//         sendReplyFromServer(client, ERR_NOSUCHCHANNEL, tmp, "No such channel");
-//         return ;
-//     }
-//     if (!findClient(channel->_users, client->getNick())) {
-//         std::vector<std::string> tmp;
-//         tmp.push_back(channel->getName());
-//         sendReplyFromServer(client, ERR_NOTONCHANNEL, tmp, "You're not on that channel");
-//         return ;
-//     }
-//     if (!findClient(channel->_operator, client->getNick())) {
-//         std::vector<std::string> tmp;
-//         tmp.push_back(channel->getName());
-//         sendReplyFromServer(client, ERR_CHANOPRIVSNEEDED, tmp, "You're not channel operator");
-//         return ;
-//     }
-//     if (findClient(channel->_users, params[0])) {
-//         std::vector<std::string> tmp;
-//         tmp.push_back(params[0]);
-//         tmp.push_back(channel->getName());
-//         sendReplyFromServer(client, ERR_USERONCHANNEL, tmp, "is already on channel");
-//         return ;
-//     }
-//     Client *invited = findClient(clients, params[0]);
-//     if (!invited) {
-//         std::vector<std::string> tmp;
-//         tmp.push_back(params[0]);
-//         sendReplyFromServer(client, ERR_NOSUCHNICK, tmp, "No such nick/channel");
-        void    sendJoinToChan(Client *client, Channel *channel);
-//         return ;
-//     }
-//     std::vector<std::string> tmp;
-//     tmp.push_back(params[0]);
-//     tmp.push_back(channel->getName());
-//     sendToClient(invited, buildMessage(client->prefix, "INVITE", tmp, std::string()));
-//     std::vector<std::string> param;
-//     param.push_back(client->getNick());
-//     param.push_back(invited->getNick());
-//     param.push_back(channel->getName());
-//     sendToClient(client, buildMessage(IRC, RPL_INVITING, param, std::string()));
-// }
+void    Server::cmdInvite(Client *client, std::vector<std::string> params)
+{
+    if (params.size() < 2) {
+        sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "INVITE"), "Not enough parameters"));
+        return;
+    }
 
+    std::string target_nick = params[0];
+    std::string chan_name   = params[1];
+
+    Channel *chan = findChannel(chan_name);
+
+    if (!chan) {
+        sendToClient(client, buildMessage(IRC, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, chan_name), "No such channel"));
+        return;
+    }
+    if (!chan->is_in_list(client, chan->_users)) {
+        sendToClient(client, buildMessage(IRC, ERR_NOTONCHANNEL, std::vector<std::string>(1, chan_name), "You're not on that channel"));
+        return;
+    }
+    if (chan->inviteOnly && !chan->is_in_list(client, chan->_operator)) {
+        sendToClient(client, buildMessage(IRC, ERR_CHANOPRIVSNEEDED, std::vector<std::string>(1, chan_name), "You're not channel operator"));
+        return;
+    }
+
+    Client *target = findClient(clients, target_nick);
+
+    if (!target) {
+        sendToClient(client, buildMessage(IRC, ERR_NOSUCHNICK, std::vector<std::string>(1, target_nick), "No such nick"));
+        return;
+    }
+    if (findClient(chan->_users, target_nick)) {
+        std::vector<std::string> tmp; tmp.push_back(target_nick); tmp.push_back(chan_name);
+        sendToClient(client, buildMessage(IRC, ERR_USERONCHANNEL, tmp, "is already on channel"));
+        return ;
+    }
+
+    chan->_invite.push_back(target);
+
+    std::vector<std::string> tmp; tmp.push_back(client->getNick()); tmp.push_back(target_nick); tmp.push_back(chan_name);
+    sendToClient(client, buildMessage(IRC, RPL_INVITING, tmp, ""));
+    sendToClient(target, buildMessage(client->prefix, "INVITE", std::vector<std::string>(1, target_nick), chan_name));
+}
+
+
+void    Server::cmdTopic(Client *client, std::vector<std::string> params)
+{
+    if (params.empty()) {
+        sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "TOPIC"), "Not enough parameters"));
+        return;
+    }
+
+    std::string chan_name = params[0];
+
+    Channel *chan = findChannel(chan_name);
+   
+    if (!chan) {
+        sendToClient(client, buildMessage(IRC, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, chan_name), "No such channel"));
+        return;
+    }
+    if (!chan->is_in_list(client, chan->_users)) {
+        sendToClient(client, buildMessage(IRC, ERR_NOTONCHANNEL, std::vector<std::string>(1, chan_name), "You're not on that channel"));
+        return;
+    }
+    if (params.size() < 2) {
+        if (chan->topic.empty()) {
+            sendToClient(client, buildMessage(IRC, RPL_NOTOPIC, std::vector<std::string>(1, chan_name), "No topic is set"));
+        }
+        else {
+            sendToClient(client, buildMessage(IRC, RPL_TOPIC, std::vector<std::string>(1, chan_name), chan->topic));
+        }
+        return;
+    }
+    if (!findClient(chan->_operator, client->getNick())) {
+        sendToClient(client, buildMessage(IRC, ERR_CHANOPRIVSNEEDED, std::vector<std::string>(1, chan_name), "You're not channel operator"));
+        return;
+    }
+    chan->topic = params[1];
+    sendToChan(chan, buildMessage(client->prefix, "TOPIC", std::vector<std::string>(1, chan_name), chan->topic), NULL);
+}
 
 Channel    *Server::createChannel(Client *client, std::string name)
 {

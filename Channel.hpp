@@ -20,6 +20,9 @@ class Channel
         std::vector<Client *> _users;
         std::vector<Client *> _invite;
         std::vector<Client *> _voice;
+
+        std::string            topic;
+        bool                   inviteOnly;
     private :
 
     std::string _name;

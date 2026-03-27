@@ -13,7 +13,8 @@ Server::Server(): _name("ircserver"), _server_password("password"){
    _commands["NOTICE"] = &Server::cmdNotice;
    _commands["JOIN"] = &Server::cmdJoin;
    _commands["KICK"] = &Server::cmdKick;
-//    _commands["INVITE"] = &Server::cmdInvite;
+   _commands["INVITE"] = &Server::cmdInvite;
+   _commands["TOPIC"] = &Server::cmdTopic;
 
     fd_size = 5;
     fd_count = 0;

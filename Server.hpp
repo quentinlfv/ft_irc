@@ -44,6 +44,7 @@
 #define ERR_NOSUCHCHANNEL "403"
 #define ERR_TOOMANYCHANNELS "405"
 #define ERR_TOOMANYTARGETS "407"
+#define ERR_NOORIGIN "409"
 #define ERR_NORECIPIENT "411"
 #define ERR_NOTEXTTOSEND "412"
 #define ERR_UNKNOWNCOMMAND "421"
@@ -106,6 +107,7 @@ class Server
         void    cmdJoin(Client *client, std::vector<std::string> params);
         void    cmdKick(Client *client, std::vector<std::string> params);
         void    cmdInvite(Client *client, std::vector<std::string> params);
+        void    cmdTopic(Client *client, std::vector<std::string> params);
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
         void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);

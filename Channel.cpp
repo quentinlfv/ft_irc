@@ -1,22 +1,10 @@
 #include "Channel.hpp"
 
-Channel::Channel(std::string name) : topic(""), inviteOnly(false), _name(name)
-{
-    if (!valid_channel_name(_name))
-        std::cerr << "You must enter a valid name" << std::endl;
-    else
-    {
-        if (_name[0] == '#')
-            _type = "Regular";
-        else if (_name[0] == '&')
-            _type = "Local";
-    }
-}
+Channel::Channel(std::string name) : topic(""), inviteOnly(false), _name(name) {}
 
 Channel::~Channel() {}
 
-std::string Channel::getName() const
-{
+std::string Channel::getName() const {
     return _name;
 }
 
@@ -89,12 +77,12 @@ void Channel::remove_from_channel(const Client *client)
     }
 }
 
-bool valid_channel_name(const std::string channel_name)
+bool isChannelNameValid(const std::string channel_name)
 {
     if (!is_in_charset(channel_name[0], "&#+!"))
         return false;
     for (size_t i = 1; i < channel_name.size(); i++)
-        if (channel_name[i] == ' ' || channel_name[i] == 7 || channel_name[i] == ',')
+        if (channel_name[i] == ' ' || channel_name[i] == 7 || channel_name[i] == ',' || channel_name[i] == ':' || i > 50)
             return false;
     return true;
 }

@@ -238,9 +238,10 @@ void Server::handle_client_data(int listener, int *fd_count,
                         (this->*(it_cmd->second))(sender_client, parsed_msg[i].params);
             }
             else {
-                std::vector<std::string> tmp;
+                std::vector<std::string> tmp; 
+                tmp.push_back(sender_client->getNick());
                 tmp.push_back(parsed_msg[i].command);
-                sendReplyFromServer(sender_client, ERR_UNKNOWNCOMMAND, tmp, "Unknown command");
+                sendToClient(sender_client, buildMessage(IRC, ERR_UNKNOWNCOMMAND, tmp, "Unknown Command"));
             }
         }
 
@@ -249,7 +250,7 @@ void Server::handle_client_data(int listener, int *fd_count,
         if (!sender_client->getStateRegister() && sender_client->getStateHasNick()
                     && sender_client->getStateHasUser() && sender_client->getStatePass()) {
             sender_client->setStateRegister(true);
-            sendReplyFromServer(sender_client, RPL_WELCOME, std::vector<std::string>(), "Welcome to the Internet Relay Network");
+            sendToClient(sender_client, buildMessage(IRC, RPL_WELCOME, std::vector<std::string>(1, sender_client->getNick()), "Welcome to the Internet Relay Network"));
             sender_client->buildPrefix();
             std::cout << "Welcome Message sent to "  << sender_client->getRealname() << " fd "  << sender_client->getFd() << std::endl; 
         }
@@ -339,38 +340,6 @@ std::vector<Message>parseMessage(std::string data)
     return messages;
 }
 
-void    Server::sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params,std::string trailing)
-{
-    std::string params_str;
-    for (size_t i = 0; i < params.size(); i++) {
-        params_str = params_str + params[i];
-        if (i + 1 != params.size())
-        params_str = params_str + " ";
-    }
-    std::string reply = ":ircserver " + code + " " + client->getNick() ;\
-    if (!params.empty())
-        reply = reply + " " + params_str;
-    reply = reply + " :" + trailing + "\r\n";
-    std::cout << "SEND >" << reply << std::endl;
-    if (send(client->getFd(), reply.c_str(), reply.size(), 0) == -1)
-    perror("send"); 
-}
-
-void    Server::sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message)
-{
-    std::string reply;
-    reply = ":" + sender->getNick() + "!" + sender->getUsername() + "@" + sender->getHostname();
-    reply += " " + command;
-    reply += " " + target;
-    if (!message.empty())
-        reply += " :" + message;
-    reply = reply + "\r\n";
-    std::cout << "SEND >" << reply << std::endl;
-    std::cout << "FD > " << receiver->getFd() << "> NICK > " << receiver->getNick() << std::endl;
-    if(send(receiver->getFd(), reply.c_str(), reply.size(), 0) == -1)
-    perror("send");
-}
-
 void    Server::sendToClient(Client *client, std::string message) {
     std::cout << "SEND >" << message << std::endl;
     if(send(client->getFd(), message.c_str(), message.size(), 0) == -1)
@@ -383,7 +352,6 @@ void    Server::sendToChan(Channel *channel, std::string message, Client *exclud
     while (it != channel->_users.end()) {
         if (!(exclude && (*it)->getNick() == exclude->getNick()))
             sendToClient((*it), message);
-            // sendReplyFromClient(client, (*it), command, channel->getName(), message);
         it++;
     }
 }
@@ -440,4 +408,19 @@ Client *Server::findClient(std::vector<Client *> array, std::string name) {
         it++;
     }
     return (NULL);
+}
+
+void    Server::broadcastNewNick(Client *client, std::string oldnick, std::string newnick)
+{
+    std::vector<Client *> warned;
+    for (size_t i = 0; i < channel_list.size(); i++) {
+        if (findClient(channel_list[i]->_users, oldnick)) {
+            for (size_t j = 0; j < channel_list[i]->_users.size(); j++) {
+                if (!findClient(warned, channel_list[i]->_users[j]->getNick())) {
+                    sendToClient(channel_list[i]->_users[j], buildMessage(client->prefix, "NICK", std::vector<std::string>(1, newnick), ""));
+                    warned.push_back(channel_list[i]->_users[j]);
+                }
+            }
+        }
+    }
 }

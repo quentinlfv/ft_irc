@@ -120,9 +120,10 @@ bool isNickValid(const std::string nickname)
     if (!nickname[0] || is_in_charset(nickname[0], "$:#&%+~") || nickname.size() > 9) {
         return false;
     }
-
+    if (!isalpha(nickname[0]))
+        return false;
     for (size_t i = 0; i < nickname.size(); i++)
-        if (is_in_charset(nickname[i], " ,*?!@"))
+        if (is_in_charset(nickname[i], " ,*?!@:"))
             return false;
     return true;
 }

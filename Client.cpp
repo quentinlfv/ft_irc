@@ -65,9 +65,11 @@ const std::string   Client::getUsername() {
 const std::string   Client::getHostname() {
     return (_hostname);
 }
+
 const std::string   Client::getServername() {
     return (_servername);
 }
+
 const std::string   Client::getRealname() {
     return (_realname);
 }
@@ -103,6 +105,10 @@ void Client::clearBuffer() {
     _recv_buffer.clear();
 }
 
+void    Client::buildPrefix() {
+    prefix = _nick + "!" + _username + "@" + _hostname;
+}
+
 bool is_in_charset(int carac, const std::string charset)
 {
     for (size_t i = 0; i < charset.size(); i++)
@@ -125,8 +131,9 @@ bool isNickInUse(const std::string nickname, int client_fd, std::vector<Client *
 
 bool isNickValid(const std::string nickname)
 {
-    if (!nickname[0] || is_in_charset(nickname[0], "$:#&%+~") || nickname.size() > 9)
+    if (!nickname[0] || is_in_charset(nickname[0], "$:#&%+~") || nickname.size() > 9) {
         return false;
+    }
 
     for (size_t i = 0; i < nickname.size(); i++)
         if (is_in_charset(nickname[i], " ,*?!@"))

@@ -1,15 +1,17 @@
 #ifndef CLIENT_HPP
 #define CLIENT_HPP
 
-#include <iostream>
 #include <string>
 #include <vector>
+#include "utils.hpp"
 
 class Client
 {
     public :
         Client();
         ~Client();
+
+        std::string prefix;
 
         void    setFd(const int fd);
         void    setPfd(struct pollfd *pfd);
@@ -38,21 +40,23 @@ class Client
         bool                        getStateHasNick();
         bool                        getStateHasUser();
 
-        bool handleClientInfo(std::string msg);
+
+        bool    handleClientInfo(std::string msg);
+        void    buildPrefix();
 
     private :
-        int                         _fd;
-        std::string                 _nick;
-        std::string                 _username;
-        std::string                 _hostname;
-        std::string                 _servername;
-        std::string                 _realname;
-        std::string                 _recv_buffer;
-        struct pollfd               *_pfd;
-        bool                        _password_ok;
-        bool                        _registered;
-        bool                        _has_nick;
-        bool                        _has_user;
+        int                     _fd;
+        std::string             _nick;
+        std::string             _username;
+        std::string             _hostname;
+        std::string             _servername;
+        std::string             _realname;
+        std::string             _recv_buffer;
+        struct pollfd           *_pfd;
+        bool                    _password_ok;
+        bool                    _registered;
+        bool                    _has_nick;
+        bool                    _has_user;
 };
 
 bool isNickValid(const std::string nickname);

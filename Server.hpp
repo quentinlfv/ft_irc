@@ -21,6 +21,7 @@
 #include "Client.hpp"
 #include "utils.hpp"
 
+#define IRC "ircserver"
 #define RPL_WELCOME "001"
 #define RPL_YOURHOST "002"
 #define RPL_CREATED "003"
@@ -43,6 +44,7 @@
 #define ERR_NOSUCHCHANNEL "403"
 #define ERR_TOOMANYCHANNELS "405"
 #define ERR_TOOMANYTARGETS "407"
+#define ERR_NOORIGIN "409"
 #define ERR_NORECIPIENT "411"
 #define ERR_NOTEXTTOSEND "412"
 #define ERR_UNKNOWNCOMMAND "421"
@@ -109,14 +111,15 @@ class Server
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
         void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);
-        void    removeClient(Client *client);
-        void    sendJoinToChan(Client *client, Channel *channel);
-        void    sendToChan(Client *client, Channel *channel, std::string command, std::string message);
-        Channel *createChannel(Client *client, const std::string name);
-        Channel *findChannel(const std::string name);
-        Client  *findClient(std::vector<Client *> array, std::string name);
-        void    sendUsersInChannel(Client *client, Channel *channel);
+        std::string buildMessage(std::string prefix, std::string command, std::vector<std::string> params, std::string trailing);
 
+        void    removeClient(Client *client);
+        void    sendToChan(Channel *channel, std::string message, Client *exclude);
+        void    sendToClient(Client *client, std::string message);
+        Channel    *createChannel(Client *client, const std::string name);
+        Channel     *findChannel(const std::string name);
+        Client *findClient(std::vector<Client *> array, std::string name);
+        void    sendUsersInChannel(Client *client, Channel *channel);
 
         int listener;
         int fd_size;
@@ -133,9 +136,8 @@ class Server
         std::string _server_password;
 };
 
-std::vector<Message> parseMessage(std::string &data);
+std::vector<Message> parseMessage(std::string data);
 bool is_digit(const char *av);
 bool nickname_in_list(const std::string nickname, std::vector<Client *> clients);
-bool existing_channel(const std::string name, std::vector<Channel *> channel_list);
 
 #endif

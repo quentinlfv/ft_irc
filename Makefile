@@ -4,7 +4,6 @@ SRCS		= main.cpp \
 			Client.cpp \
 			utils.cpp \
 			Channel.cpp \
-			parsing.cpp \
 			Commands.cpp
 		
 				

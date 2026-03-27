@@ -2,7 +2,6 @@
 #define UTILS_HPP
 
 #include <stdlib.h>
-#include "Server.hpp"
 
 char	**ft_split(char const *s, char c);
 char	*ft_substr(char const *s, unsigned int start, size_t len);

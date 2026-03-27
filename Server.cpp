@@ -224,7 +224,11 @@ void Server::handle_client_data(int listener, int *fd_count,
         std::string buffer = sender_client->getBuffer();
         sender_client->clearBuffer();
         std::vector<Message> parsed_msg = parseMessage(buffer);
-        sender_client->appendBuffer(buffer); // keep incomplete leftover for next recv
+        size_t last_crlf = buffer.rfind("\r\n");
+        if (last_crlf == std::string::npos)
+            sender_client->appendBuffer(buffer); // no complete message yet
+        else if (last_crlf + 2 < buffer.size())
+            sender_client->appendBuffer(buffer.substr(last_crlf + 2));
 
         //call CMD function
         for (size_t i = 0; i < parsed_msg.size(); i++) {

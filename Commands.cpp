@@ -143,6 +143,8 @@ void    Server::cmdJoin(Client *client, std::vector<std::string> params)
     }
     else {
         channel = findChannel(params[0]);
+        if (channel->is_in_list(client, channel->_users))
+            return;
         channel->_users.push_back(client);
     }
         sendToChan(channel, buildMessage(client->prefix, "JOIN", std::vector<std::string>(1, channel->getName()), std::string()), NULL);

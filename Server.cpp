@@ -15,6 +15,8 @@ Server::Server(std::string port, std::string password): _name("ircserver"), _por
    _commands["KICK"] = &Server::cmdKick;
    _commands["INVITE"] = &Server::cmdInvite;
    _commands["TOPIC"] = &Server::cmdTopic;
+   _commands["OPER"] = &Server::cmdOper;
+   _commands["QUIT"] = &Server::cmdQuit;
 
     fd_size = 5;
     fd_count = 0;
@@ -187,7 +189,7 @@ void Server::handle_client_data(int listener, int *fd_count,
 
     int sender_fd = pfds[*pfd_i].fd;
 
-    Client *sender_client;
+    Client *sender_client = NULL;
 
     for (size_t i = 0; i < clients.size(); i++) {
         if (clients[i]->getFd() == sender_fd) {
@@ -208,7 +210,8 @@ void Server::handle_client_data(int listener, int *fd_count,
 
         del_from_pfds(pfds, *pfd_i, fd_count);
 
-        removeClient(sender_client);
+        if (sender_client)
+            removeClient(sender_client);
         std::cout << "clients.size() = " << clients.size() << std::endl;
 
         // reexamine the slot we just deleted
@@ -243,6 +246,14 @@ void Server::handle_client_data(int listener, int *fd_count,
                 tmp.push_back(parsed_msg[i].command);
                 sendToClient(sender_client, buildMessage(IRC, ERR_UNKNOWNCOMMAND, tmp, "Unknown Command"));
             }
+        }
+
+        std::vector<Client *>::iterator it = std::find(clients.begin(), clients.end(), sender_client);
+        if (it == clients.end()) {
+            close(pfds[*pfd_i].fd);
+            del_from_pfds(pfds, *pfd_i, fd_count);
+            (*pfd_i)--;
+            return;
         }
 
         //Set registered and send Welcome message
@@ -331,7 +342,7 @@ std::vector<Message>parseMessage(std::string data)
         while (ss >> word)
         messages[i].params.push_back(word);
         if (!trailing.empty())
-        messages[i].params.push_back(trailing);
+            messages[i].params.push_back(trailing);
     }
     
     return messages;

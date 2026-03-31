@@ -67,6 +67,7 @@
 #define ERR_NOPRIVILEGES "481"
 #define ERR_CHANOPRIVSNEEDED "482"
 #define ERR_CANTKILLSERVER "483"
+#define ERR_NOOPERHOST "491"
 #define ERR_UMODEUNKNOWNFLAG "501"
 #define ERR_USERSDONTMATCH "502"
 
@@ -110,6 +111,8 @@ class Server
         void    cmdKick(Client *client, std::vector<std::string> params);
         void    cmdInvite(Client *client, std::vector<std::string> params);
         void    cmdTopic(Client *client, std::vector<std::string> params);
+        void    cmdOper(Client *client, std::vector<std::string> params);
+        void    cmdQuit(Client *client, std::vector<std::string> params);
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
         void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);

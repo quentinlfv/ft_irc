@@ -113,6 +113,7 @@ class Server
         void    cmdTopic(Client *client, std::vector<std::string> params);
         void    cmdOper(Client *client, std::vector<std::string> params);
         void    cmdQuit(Client *client, std::vector<std::string> params);
+        void    cmdPart(Client *client, std::vector<std::string> params);
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
         void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);

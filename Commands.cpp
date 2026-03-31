@@ -349,6 +349,31 @@ void    Server::cmdQuit(Client *client, std::vector<std::string> params)
     removeClient(client);
 }
 
+void    Server::cmdPart(Client *client, std::vector<std::string> params)
+{
+    if (!client->getStateRegister()) {
+        sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
+        return ;
+    }
+    if (params.size() < 1) {
+        sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "QUIT"), "Not enough parameters"));
+        return ;
+    }
+    std::vector<Client *>::iterator it;
+    Channel *chan;
+    for (size_t i = 0; i < params.size(); i++)
+    {
+        chan = findChannel(params[i]);
+        if (chan)
+        {
+            it = find(chan->_users.begin(), chan->_users.end(), client);
+            if (it != chan->_users.end())
+                chan->remove_from_channel(client);
+        }
+    }
+    std::cout << "size = " << chan->_users.size() << std::endl;
+}
+
 Channel    *Server::createChannel(Client *client, std::string name)
 {
     Channel *new_channel = new Channel(name);

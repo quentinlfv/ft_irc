@@ -66,7 +66,7 @@ void    Server::cmdPong(Client *client, std::vector<std::string> params) {
 
 //Send message to a target : PRIVMSG <target>:<text>
 void    Server::cmdPrivMsg(Client *client, std::vector<std::string> params) {
-    if (params[1].empty()) {
+    if (params.size() < 2) {
         sendToClient(client, buildMessage(IRC, ERR_NOTEXTTOSEND, std::vector<std::string>(), "No text to send"));
         return ;
     }

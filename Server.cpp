@@ -1,6 +1,6 @@
 #include "Server.hpp"
 
-Server::Server(): _name("ircserver"), _server_password("password"){
+Server::Server(std::string port, std::string password): _name("ircserver"), _server_password(password), _port(port) {
 
    _commands["PASS"] = &Server::cmdPass;
    _commands["NICK"] = &Server::cmdNick;
@@ -50,7 +50,7 @@ Server::~Server() {
     i = 0;
     while (i < channel_list.size())
         delete channel_list[i++];
-    free(pfds);
+    delete[] pfds;
 }
 
 const char *Server::inet_ntop2(void *addr, char *buf, size_t size)
@@ -74,8 +74,6 @@ const char *Server::inet_ntop2(void *addr, char *buf, size_t size)
     return inet_ntop(sas->ss_family, src, buf, size);
 }
 /*
-tps://beej.us/guide/bgnet/source/examples/pollserver.c
-pter 7. Slightly Advanced Techniques 45
  * Return a listening socket.
  */
 int Server::get_listener_socket(void)
@@ -89,7 +87,7 @@ int Server::get_listener_socket(void)
     hints.ai_family = AF_INET;
     hints.ai_socktype = SOCK_STREAM;
     hints.ai_flags = AI_PASSIVE;
-    if ((rv = getaddrinfo(NULL, PORT, &hints, &ai)) != 0) {
+    if ((rv = getaddrinfo(NULL, _port.c_str(), &hints, &ai)) != 0) {
         fprintf(stderr, "pollserver: %s\n", gai_strerror(rv));
         exit(1);
     }

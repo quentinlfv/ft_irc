@@ -1,4 +1,4 @@
-NAME		= irc
+NAME		= ircserv
 SRCS		= main.cpp \
 			Server.cpp \
 			Client.cpp \

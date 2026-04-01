@@ -22,7 +22,7 @@ bool Channel::is_in_list(const Client *client, std::vector<Client *> client_list
     return false;
 }
 
-void Channel::remove_from_channel(const Client *client)
+void Channel::removeFromChannel(const Client *client)
 {
     std::vector<Client *>::iterator it = _users.begin();
     std::vector<Client *>::iterator it2 = _operator.begin();

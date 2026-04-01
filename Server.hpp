@@ -125,6 +125,7 @@ class Server
         Client *findClient(std::vector<Client *> array, std::string name);
         void    sendUsersInChannel(Client *client, Channel *channel);
         void    broadcastNewNick(Client *client, std::string oldnick, std::string newnick);
+        void    broadcast(Client *client, std::string message, std::string exclude);
 
 
         int listener;

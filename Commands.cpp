@@ -357,23 +357,45 @@ void    Server::cmdPart(Client *client, std::vector<std::string> params)
         sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
         return ;
     }
-    if (params.size() < 1) {
-        sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "QUIT"), "Not enough parameters"));
+    if (params.size() < 2) {
+        sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "PART"), "Not enough parameters"));
         return ;
     }
-    std::vector<Client *>::iterator it;
-    Channel *chan;
-    for (size_t i = 0; i < params.size(); i++)
+    std::string reason = params[1];
+    for (size_t i = 2; i < params.size(); i++)
     {
-        chan = findChannel(params[i]);
-        if (chan)
-        {
-            it = find(chan->_users.begin(), chan->_users.end(), client);
-            if (it != chan->_users.end())
-                chan->remove_from_channel(client);
+        if (i < params.size())
+            reason += " ";
+        reason += params[i];
+    }
+    std::vector<std::string> channels;
+    if (params[0].find(',') != std::string::npos) {
+        size_t pos;
+        for (size_t i = 0; i < params[0].size(); i++) {
+            pos = params[0].find(',');
+            channels.push_back(params[0].substr(0, pos));
+            params[0].erase(0, pos + 1);
         }
     }
-    std::cout << "size = " << chan->_users.size() << std::endl;
+    else
+        channels.push_back(params[0]);
+
+    Channel *chan ;
+    for (size_t i = 0; i < channels.size(); i++)
+    {
+        chan = findChannel(channels[i]);
+        if (chan)
+        {
+            if (findClient(chan->_users, client->getNick())) {
+                sendToChan(chan, buildMessage(client->prefix, "PART", std::vector<std::string>(1, channels[i]), reason), NULL);
+                chan->removeFromChannel(client);
+            }
+            else 
+                sendToClient(client, buildMessage(IRC, ERR_NOTONCHANNEL, std::vector<std::string>(1, channels[i]), "You're not on that channel"));
+        }
+        else
+            sendToClient(client, buildMessage(IRC, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, channels[i]), "No such channel"));
+    }
 }
 
 Channel    *Server::createChannel(Client *client, std::string name)

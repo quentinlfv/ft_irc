@@ -15,7 +15,7 @@ class Channel
         std::string getPassword() const;
         void execCommand(const std::string command);
         bool is_in_list(const Client *client, std::vector<Client *> client_list);
-        void remove_from_channel(const Client *client);
+        void removeFromChannel(const Client *client);
 
         std::vector<Client *> _operator;
         std::vector<Client *> _users;

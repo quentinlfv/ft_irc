@@ -42,7 +42,7 @@ Server::Server(std::string port, std::string password): _name("ircserver"), _por
 }
 
 Server::~Server() {
-        size_t i = 0;
+    size_t i = 0;
     while (i < clients.size())
         delete clients[i++];
     i = 0;
@@ -384,7 +384,7 @@ void    Server::removeClient(Client *client)
     while (it != channel_list.end())
     {
         if ((*it)->is_in_list(client, (*it)->_users))
-            (*it)->remove_from_channel(client);
+            (*it)->removeFromChannel(client);
         if ((*it)->_users.size() == 0)
         {
             delete *it;
@@ -430,6 +430,21 @@ void    Server::broadcastNewNick(Client *client, std::string oldnick, std::strin
             for (size_t j = 0; j < channel_list[i]->_users.size(); j++) {
                 if (!findClient(warned, channel_list[i]->_users[j]->getNick())) {
                     sendToClient(channel_list[i]->_users[j], buildMessage(client->prefix, "NICK", std::vector<std::string>(1, newnick), ""));
+                    warned.push_back(channel_list[i]->_users[j]);
+                }
+            }
+        }
+    }
+}
+
+void    Server::broadcast(Client *client, std::string message, std::string exclude)
+{
+    std::vector<Client *> warned;
+    for (size_t i = 0; i < channel_list.size(); i++) {
+        if (findClient(channel_list[i]->_users, client->getNick())) {
+            for (size_t j = 0; j < channel_list[i]->_users.size(); j++) {
+                if (!findClient(warned, channel_list[i]->_users[j]->getNick()) && channel_list[i]->_users[j]->getNick() != exclude) {
+                    sendToClient(channel_list[i]->_users[j], message);
                     warned.push_back(channel_list[i]->_users[j]);
                 }
             }

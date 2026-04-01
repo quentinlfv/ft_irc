@@ -110,6 +110,8 @@ class Server
         void    cmdKick(Client *client, std::vector<std::string> params);
         void    cmdInvite(Client *client, std::vector<std::string> params);
         void    cmdTopic(Client *client, std::vector<std::string> params);
+        void    cmdQuit(Client *client, std::vector<std::string> params);
+        void    cmdPart(Client *client, std::vector<std::string> params);
 
         std::string buildMessage(std::string prefix, std::string command, std::vector<std::string> params, std::string trailing);
 
@@ -121,6 +123,7 @@ class Server
         Client *findClient(std::vector<Client *> array, std::string name);
         void    sendUsersInChannel(Client *client, Channel *channel);
         void    broadcastNewNick(Client *client, std::string oldnick, std::string newnick);
+        void    broadcast(Client *client, std::string message, std::string exclude);
 
 
         int listener;

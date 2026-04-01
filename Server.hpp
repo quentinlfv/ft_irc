@@ -115,8 +115,6 @@ class Server
         void    cmdQuit(Client *client, std::vector<std::string> params);
         void    cmdPart(Client *client, std::vector<std::string> params);
 
-        void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
-        void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);
         std::string buildMessage(std::string prefix, std::string command, std::vector<std::string> params, std::string trailing);
 
         void    removeClient(Client *client);
@@ -127,6 +125,7 @@ class Server
         Client *findClient(std::vector<Client *> array, std::string name);
         void    sendUsersInChannel(Client *client, Channel *channel);
         void    broadcastNewNick(Client *client, std::string oldnick, std::string newnick);
+
 
         int listener;
         int fd_size;

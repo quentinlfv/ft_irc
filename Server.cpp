@@ -72,8 +72,6 @@ const char *Server::inet_ntop2(void *addr, char *buf, size_t size)
     return inet_ntop(sas->ss_family, src, buf, size);
 }
 /*
-tps://beej.us/guide/bgnet/source/examples/pollserver.c
-pter 7. Slightly Advanced Techniques 45
  * Return a listening socket.
  */
 int Server::get_listener_socket(void)
@@ -347,38 +345,6 @@ std::vector<Message>parseMessage(std::string data)
     }
     
     return messages;
-}
-
-void    Server::sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params,std::string trailing)
-{
-    std::string params_str;
-    for (size_t i = 0; i < params.size(); i++) {
-        params_str = params_str + params[i];
-        if (i + 1 != params.size())
-        params_str = params_str + " ";
-    }
-    std::string reply = ":ircserver " + code + " " + client->getNick() ;\
-    if (!params.empty())
-        reply = reply + " " + params_str;
-    reply = reply + " :" + trailing + "\r\n";
-    std::cout << "SEND >" << reply << std::endl;
-    if (send(client->getFd(), reply.c_str(), reply.size(), 0) == -1)
-        std::cerr << "send failed" << std::endl;
-}
-
-void    Server::sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message)
-{
-    std::string reply;
-    reply = ":" + sender->getNick() + "!" + sender->getUsername() + "@" + sender->getHostname();
-    reply += " " + command;
-    reply += " " + target;
-    if (!message.empty())
-        reply += " :" + message;
-    reply = reply + "\r\n";
-    std::cout << "SEND >" << reply << std::endl;
-    std::cout << "FD > " << receiver->getFd() << "> NICK > " << receiver->getNick() << std::endl;
-    if(send(receiver->getFd(), reply.c_str(), reply.size(), 0) == -1)
-        std::cerr << "send failed" << std::endl;
 }
 
 void    Server::sendToClient(Client *client, std::string message) {

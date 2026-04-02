@@ -135,6 +135,21 @@ void    Server::cmdJoin(Client *client, std::vector<std::string> params)
     }
     else {
         channel = findChannel(params[0]);
+        if (channel->inviteOnly && !findClient(channel->_invite, client->getNick())) {
+            std::vector<std::string> tmp; tmp.push_back(client->getNick()); tmp.push_back(channel->getName());
+            sendToClient(client, buildMessage(IRC, ERR_INVITEONLYCHAN, tmp, "Cannot join channel (+i)"));
+            return ;
+        }
+        if (!channel->key.empty() && channel->key != params[1]) {
+            std::vector<std::string> tmp; tmp.push_back(client->getNick()); tmp.push_back(channel->getName());
+            sendToClient(client, buildMessage(IRC, ERR_BADCHANNELKEY, tmp, "Cannot join channel (+k)"));
+            return ;
+        }
+        if (channel->userLimit > 0 && (int)channel->_users.size() >= channel->userLimit) {
+            std::vector<std::string> tmp; tmp.push_back(client->getNick()); tmp.push_back(channel->getName());
+            sendToClient(client, buildMessage(IRC, ERR_CHANNELISFULL, tmp, "Cannot join channel (+l)"));
+            return ;
+        }
         channel->_users.push_back(client);
     }
     sendToChan(channel, buildMessage(client->prefix, "JOIN", std::vector<std::string>(1, channel->getName()), std::string()), NULL);
@@ -253,7 +268,7 @@ void    Server::cmdTopic(Client *client, std::vector<std::string> params)
         }
         return;
     }
-    if (!findClient(chan->_operator, client->getNick())) {
+    if (chan->topicRestricted && !findClient(chan->_operator, client->getNick())) {
         sendToClient(client, buildMessage(IRC, ERR_CHANOPRIVSNEEDED, std::vector<std::string>(1, chan_name), "You're not channel operator"));
         return;
     }
@@ -298,17 +313,18 @@ void    Server::cmdPart(Client *client, std::vector<std::string> params)
     for (size_t i = 0; i < channels.size(); i++)
     {
         chan = findChannel(channels[i]);
-        if (chan)
-        {
-            if (findClient(chan->_users, client->getNick())) {
-                sendToChan(chan, buildMessage(client->prefix, "PART", std::vector<std::string>(1, channels[i]), params[1]), NULL);
-                chan->removeFromChannel(client);
-            }
-            else 
-                sendToClient(client, buildMessage(IRC, ERR_NOTONCHANNEL, std::vector<std::string>(1, channels[i]), "You're not on that channel"));
-        }
-        else
-            sendToClient(client, buildMessage(IRC, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, channels[i]), "No such channel"));
+        std::cout << "NAME OF THE CHANNEL" << chan->getName() << std::endl;
+        // if (chan)
+        // {
+        //     if (findClient(chan->_users, client->getNick())) {
+        //         sendToChan(chan, buildMessage(client->prefix, "PART", std::vector<std::string>(1, channels[i]), params[1]), NULL);
+        //         chan->removeFromChannel(client);
+        //     }
+        //     else 
+        //         sendToClient(client, buildMessage(IRC, ERR_NOTONCHANNEL, std::vector<std::string>(1, channels[i]), "You're not on that channel"));
+        // }
+        // else
+        //     sendToClient(client, buildMessage(IRC, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, channels[i]), "No such channel"));
     }
 }
 

@@ -1,6 +1,7 @@
 #include "Channel.hpp"
 
-Channel::Channel(std::string name) : topic(""), inviteOnly(false), _name(name) {}
+Channel::Channel(std::string name) : 
+    topic(""), inviteOnly(false), topicRestricted(false), userLimit(0), _name(name) {}
 
 Channel::~Channel() {}
 

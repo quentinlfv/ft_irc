@@ -4,7 +4,8 @@ SRCS		= main.cpp \
 			Client.cpp \
 			utils.cpp \
 			Channel.cpp \
-			Commands.cpp
+			Commands.cpp \
+			Mode.cpp
 		
 				
 				

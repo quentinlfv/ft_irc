@@ -17,6 +17,7 @@ Server::Server(std::string port, std::string password): _name("ircserver"), _ser
    _commands["TOPIC"] = &Server::cmdTopic;
    _commands["QUIT"] = &Server::cmdQuit;
    _commands["PART"] = &Server::cmdPart;
+   _commands["MODE"] = &Server::cmdMode;
 
     fd_size = 5;
     fd_count = 0;

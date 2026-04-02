@@ -31,6 +31,7 @@
 #define RPL_WHOISIDLE "317"
 #define RPL_ENDOFWHOIS "318"
 #define RPL_WHOISCHANNELS "319"
+#define RPL_CHANNELMODEIS  "324"
 #define RPL_NOTOPIC "331" 
 #define RPL_TOPIC "332"
 #define RPL_INVITING "341"
@@ -106,6 +107,7 @@ class Server
         void    cmdKick(Client *client, std::vector<std::string> params);
         void    cmdInvite(Client *client, std::vector<std::string> params);
         void    cmdTopic(Client *client, std::vector<std::string> params);
+        void    cmdMode(Client *client, std::vector<std::string> params);
 
         void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
         void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);

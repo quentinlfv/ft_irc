@@ -15,6 +15,7 @@ Server::Server(std::string port, std::string password): _name("ircserver"), _ser
    _commands["KICK"] = &Server::cmdKick;
    _commands["INVITE"] = &Server::cmdInvite;
    _commands["TOPIC"]  = &Server::cmdTopic;
+   _commands["MODE"] = &Server::cmdMode;
 
     fd_size = 5;
     fd_count = 0;
@@ -471,13 +472,15 @@ void    Server::cmdTopic(Client *client, std::vector<std::string> params)
         sendReplyFromServer(client, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "TOPIC"), "Not enough parameters");
         return;
     }
-
+    
     std::string chan_name = params[0];
 
     Channel *chan = NULL;
     for (size_t i = 0; i < channel_list.size(); i++)
-        if (channel_list[i]->getName() == chan_name) { chan = channel_list[i]; break; }
-
+        if (channel_list[i]->getName() == chan_name) {
+            chan = channel_list[i];
+            break;
+        }
     if (!chan) {
         sendReplyFromServer(client, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, chan_name), "No such channel");
         return;
@@ -495,7 +498,7 @@ void    Server::cmdTopic(Client *client, std::vector<std::string> params)
         }
         return;
     }
-    if (!chan->is_in_list(client, chan->_operator)) {
+    if (chan->topicRestricted && !chan->is_in_list(client, chan->_operator)) {
         sendReplyFromServer(client, ERR_CHANOPRIVSNEEDED, std::vector<std::string>(1, chan_name), "You're not channel operator");
         return;
     }

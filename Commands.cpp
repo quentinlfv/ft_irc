@@ -140,8 +140,30 @@ void    Server::cmdJoin(Client *client, std::vector<std::string> params)
     }
     else {
         channel = findChannel(params[0]);
+
+        if (channel->inviteOnly && !channel->is_in_list(client, channel->_invite)) {
+            std::vector<std::string> tmp; tmp.push_back(channel->getName());
+            sendReplyFromServer(client, ERR_INVITEONLYCHAN, tmp, "Cannot join channel (+i)");
+            return;
+        }
+        if (!channel->key.empty()) {
+            std::string provided = (params.size() > 1) ? params[1] : "";
+            if (provided != channel->key) {
+                std::vector<std::string> tmp; tmp.push_back(channel->getName());
+                sendReplyFromServer(client, ERR_BADCHANNELKEY, tmp, "Cannot join channel (+k)");
+                return;
+            }
+        }
+        if (channel->userLimit > 0 &&
+            (int)channel->_users.size() >= channel->userLimit) {
+            std::vector<std::string> tmp; tmp.push_back(channel->getName());
+            sendReplyFromServer(client, ERR_CHANNELISFULL, tmp, "Cannot join channel (+l)");
+            return;
+        }
         channel->_users.push_back(client);
     }
+    sendJoinToChan(client, channel);
+    sendUsersInChannel(client, channel);
         sendJoinToChan(client, channel);
         sendUsersInChannel(client, channel);
 }

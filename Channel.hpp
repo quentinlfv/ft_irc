@@ -22,8 +22,11 @@ class Channel
         std::vector<Client *> _users;
         std::vector<Client *> _invite;
         std::vector<Client *> _voice;
-    private :
+        bool        topicRestricted;
+        std::string key;
+        int         userLimit;
 
+    private :
     std::string _name;
     std::string _type;
     

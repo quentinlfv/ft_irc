@@ -1,6 +1,6 @@
 #include "Channel.hpp"
 
-Channel::Channel(std::string name) : topic(""), inviteOnly(false), _name(name)
+Channel::Channel(std::string name) : topic(""), inviteOnly(false), topicRestricted(false), key(""), userLimit(0), _name(name)
 {
     if (!valid_channel_name(_name))
         std::cerr << "You must enter a valid name" << std::endl;

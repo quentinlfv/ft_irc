@@ -105,7 +105,7 @@ void    Server::cmdMode(Client *client, std::vector<std::string> params)
                 tmp.push_back(target_nick);
                 tmp.push_back(channel->getName());
                 sendToClient(client, buildMessage(IRC, ERR_USERNOTINCHANNEL, tmp, "They aren't on that channel"));
-                continue;
+                continue; 
             }
             if (adding)
             {

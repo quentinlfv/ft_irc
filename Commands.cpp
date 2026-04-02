@@ -299,7 +299,8 @@ void    Server::cmdPart(Client *client, std::vector<std::string> params)
         return ;
     }
     std::vector<std::string> channels;
-    if (params[0].find(',')) {
+    if (params[0].find(',') != std::string::npos) {
+        std::cout << "HERE" << std::endl;
         size_t pos;
         for (size_t i = 0; i < params[0].size(); i++) {
             pos = params[0].find(',');
@@ -308,23 +309,27 @@ void    Server::cmdPart(Client *client, std::vector<std::string> params)
         }
     }
     else
-        channels = params;
+        channels.push_back(params[0]);
     Channel *chan ;
     for (size_t i = 0; i < channels.size(); i++)
     {
         chan = findChannel(channels[i]);
-        std::cout << "NAME OF THE CHANNEL" << chan->getName() << std::endl;
-        // if (chan)
-        // {
-        //     if (findClient(chan->_users, client->getNick())) {
-        //         sendToChan(chan, buildMessage(client->prefix, "PART", std::vector<std::string>(1, channels[i]), params[1]), NULL);
-        //         chan->removeFromChannel(client);
-        //     }
-        //     else 
-        //         sendToClient(client, buildMessage(IRC, ERR_NOTONCHANNEL, std::vector<std::string>(1, channels[i]), "You're not on that channel"));
-        // }
-        // else
-        //     sendToClient(client, buildMessage(IRC, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, channels[i]), "No such channel"));
+        if (chan)
+        {
+            if (findClient(chan->_users, client->getNick())) {
+                std::string reason;
+                if (params.size() > 1)
+                    reason = params[1];
+                else
+                    reason = "";
+                sendToChan(chan, buildMessage(client->prefix, "PART", std::vector<std::string>(1, channels[i]), reason), NULL);
+                chan->removeFromChannel(client);
+            }
+            else 
+                sendToClient(client, buildMessage(IRC, ERR_NOTONCHANNEL, std::vector<std::string>(1, channels[i]), "You're not on that channel"));
+        }
+        else
+            sendToClient(client, buildMessage(IRC, ERR_NOSUCHCHANNEL, std::vector<std::string>(1, channels[i]), "No such channel"));
     }
 }
 

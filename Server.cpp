@@ -124,8 +124,11 @@ void Server::add_to_pfds(struct pollfd **pfds, int newfd, int *fd_count,
 {
     // If we don't have room, add more space in the pfds array
     if (*fd_count == *fd_size) {
-        *fd_size *= 2; // Double it
-        *pfds = (pollfd *)realloc(*pfds, sizeof(**pfds) * (*fd_size));
+        *fd_size *= 2;
+        pollfd *new_pfds = new pollfd[*fd_size];
+        std::copy(*pfds, *pfds + *fd_count, new_pfds);
+        delete[] *pfds;
+        *pfds = new_pfds;
     }
 
     (*pfds)[*fd_count].fd = newfd;

@@ -381,22 +381,19 @@ void    Server::cmdPart(Client *client, std::vector<std::string> params)
         sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
         return ;
     }
-    if (params.size() != 2) {
+    if (params.size() < 1) {
         sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "PART"), "Not enough parameters"));
         return ;
     }
     std::vector<std::string> channels;
-    if (params[0].find(',') != std::string::npos) {
-        std::cout << "HERE" << std::endl;
-        size_t pos;
-        for (size_t i = 0; i < params[0].size(); i++) {
-            pos = params[0].find(',');
-            channels.push_back(params[0].substr(0, pos));
-            params[0].erase(0, pos + 1);
-        }
+    std::string param = params[0];
+    size_t pos = param.find(',');
+    while (pos != std::string::npos) {
+        channels.push_back(param.substr(0, pos));
+        param.erase(0, pos + 1);
+        pos = param.find(',');
     }
-    else
-        channels.push_back(params[0]);
+    channels.push_back(param);
     Channel *chan ;
     for (size_t i = 0; i < channels.size(); i++)
     {

@@ -18,6 +18,7 @@ Server::Server(std::string port, std::string password): _name("ircserver"), _por
    _commands["OPER"] = &Server::cmdOper;
    _commands["QUIT"] = &Server::cmdQuit;
    _commands["PART"] = &Server::cmdPart;
+   _commands["MODE"] = &Server::cmdMode;
 
     fd_size = 5;
     fd_count = 0;
@@ -183,9 +184,7 @@ void Server::handle_client_data(int listener, int *fd_count,
         struct pollfd *pfds, int *pfd_i)
 {
     char buf[256]; // Buffer for client data
-
     int nbytes = recv(pfds[*pfd_i].fd, buf, sizeof buf, 0);
-
     int sender_fd = pfds[*pfd_i].fd;
 
     Client *sender_client = NULL;
@@ -206,7 +205,6 @@ void Server::handle_client_data(int listener, int *fd_count,
         }
 
         close(pfds[*pfd_i].fd); // Bye!
-
         del_from_pfds(pfds, *pfd_i, fd_count);
 
         if (sender_client)
@@ -264,21 +262,9 @@ void Server::handle_client_data(int listener, int *fd_count,
             std::cout << "Welcome Message sent to "  << sender_client->getRealname() << " fd "  << sender_client->getFd() << std::endl; 
         }
 
-        // std::cout << "pollserver: recv from fd " << sender_fd << ":" << buf << std::endl;
-        printf("pollserver: recv from fd %d: %.*s", sender_fd, nbytes, buf);
+        std::cout << "pollserver: recv from fd " << sender_fd << ": " << std::string(buf, nbytes) << std::endl;
         if (std::string(buf, nbytes).find("\r\n") == std::string::npos)
             std::cout << std::endl;
-    //     // Send to everyone!
-    //     for(int j = 0; j < *fd_count; j++) {
-    //         int dest_fd = pfds[j].fd;
-
-    //         if (dest_fd != listener && dest_fd != sender_fd) {
-    //         // Except the listener and ourselves
-    //             if (send(dest_fd, buf, nbytes, 0) == -1) {
-    //                 perror("send");
-    //             }
-    //         }
-    //     }
         (void)listener;
     }
 }

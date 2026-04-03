@@ -1,15 +1,12 @@
 #include "Channel.hpp"
 
-Channel::Channel(std::string name) : topic(""), inviteOnly(false), _name(name), _password("password") {}
+Channel::Channel(std::string name) : 
+    topic(""), inviteOnly(false), topicRestricted(false), userLimit(0), _name(name) {}
 
 Channel::~Channel() {}
 
 std::string Channel::getName() const {
     return _name;
-}
-
-std::string Channel::getPassword() const {
-    return _password;
 }
 
 bool Channel::is_in_list(const Client *client, std::vector<Client *> client_list)

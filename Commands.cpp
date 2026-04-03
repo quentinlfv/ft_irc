@@ -321,7 +321,7 @@ void    Server::cmdOper(Client *client, std::vector<std::string> params)
         sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
         return ;
     }
-    if (params.size() < 2) {
+    if (!chan->key.empty() && params.size() < 2) {
         sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "OPER"), "Not enough parameters"));
         return ;
     }
@@ -365,14 +365,16 @@ void    Server::cmdOper(Client *client, std::vector<std::string> params)
 
 void    Server::cmdQuit(Client *client, std::vector<std::string> params)
 {
-    broadcast(client, buildMessage(client->prefix, "QUIT", std::vector<std::string>(), params[1]), client->getNick());
-    removeClient(client);
+    if (params.size())
+        broadcast(client, buildMessage(client->prefix, "QUIT", std::vector<std::string>(), params[0]), client->getNick());
     for (int i = 0; i < fd_count; i++) {
         if (client->getFd() == pfds[i].fd) {
+            close(pfds[i].fd);
             del_from_pfds(pfds, i, &fd_count);
             break ;
         }
     }
+    removeClient(client);
 }
 
 void    Server::cmdPart(Client *client, std::vector<std::string> params)

@@ -25,6 +25,8 @@ class Client
         void    setStateRegister(const bool registered);
         void    setStateHasNick(const bool has_nick);
         void    setStateHasUser(const bool has_user);
+        void    appendBuffer(std::string buf);
+        void    clearBuffer();
         
         int   getFd();
         const std::string           getNick();
@@ -32,6 +34,7 @@ class Client
         const std::string           getHostname();
         const std::string           getRealname();
         const std::string           getServername();
+        const std::string           getBuffer();
         const struct pollfd         *getPfd();
         bool                        getStatePass();
         bool                        getStateRegister();
@@ -49,6 +52,7 @@ class Client
         std::string             _hostname;
         std::string             _servername;
         std::string             _realname;
+        std::string             _recv_buffer;
         struct pollfd           *_pfd;
         bool                    _password_ok;
         bool                    _registered;

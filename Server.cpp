@@ -226,9 +226,15 @@ void Server::handle_client_data(int listener, int *fd_count,
         buf[nbytes] = '\0';
 
         // parse message into struct Message
-        std::string data(buf, nbytes);
-        // std::cout << "STD::STRING " << data << " END "<< std::endl;
-        std::vector<Message> parsed_msg = parseMessage(data);
+        sender_client->appendBuffer(std::string(buf, nbytes));
+        std::string buffer = sender_client->getBuffer();
+        sender_client->clearBuffer();
+        std::vector<Message> parsed_msg = parseMessage(buffer);
+        size_t last_crlf = buffer.rfind("\r\n");
+        if (last_crlf == std::string::npos)
+            sender_client->appendBuffer(buffer); // no complete message yet
+        else if (last_crlf + 2 < buffer.size())
+            sender_client->appendBuffer(buffer.substr(last_crlf + 2));
         
 
         //call CMD function

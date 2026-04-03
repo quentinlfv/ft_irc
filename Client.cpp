@@ -76,6 +76,10 @@ const struct pollfd   *Client::getPfd() {
     return (_pfd);
 }
 
+const std::string   Client::getBuffer() {
+    return (_recv_buffer);
+}
+
 bool  Client::getStatePass() {
     return (_password_ok);
 }
@@ -95,6 +99,13 @@ void    Client::buildPrefix() {
     prefix = _nick + "!" + _username + "@" + _hostname;
 }
 
+void Client::appendBuffer(std::string buf) {
+    _recv_buffer += buf;
+}
+
+void Client::clearBuffer() {
+    _recv_buffer.clear();
+}
 
 bool is_in_charset(int carac, const std::string charset)
 {

@@ -300,7 +300,6 @@ void    Server::cmdPart(Client *client, std::vector<std::string> params)
     }
     std::vector<std::string> channels;
     if (params[0].find(',') != std::string::npos) {
-        std::cout << "HERE" << std::endl;
         size_t pos;
         for (size_t i = 0; i < params[0].size(); i++) {
             pos = params[0].find(',');

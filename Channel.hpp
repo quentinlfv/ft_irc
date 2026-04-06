@@ -26,6 +26,7 @@ class Channel
         bool                   inviteOnly;
         bool                   topicRestricted;
         int                    userLimit;
+
     private :
 
     std::string _name;

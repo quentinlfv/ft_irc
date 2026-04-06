@@ -3,7 +3,6 @@
 
 #include <string>
 #include <vector>
-#include <cctype>
 
 class Client
 {
@@ -26,7 +25,7 @@ class Client
         void    setStateHasUser(const bool has_user);
         void    appendBuffer(std::string buf);
         void    clearBuffer();
-        
+
         int   getFd();
         const std::string           getNick();
         const std::string           getUsername();
@@ -57,8 +56,8 @@ class Client
         bool                    _registered;
         bool                    _has_nick;
         bool                    _has_user;
-
 };
+
 bool isNickValid(const std::string nickname);
 bool isNickInUse(const std::string nickname, int client_fd, std::vector<Client *> clients);
 

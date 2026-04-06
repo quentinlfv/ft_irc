@@ -65,19 +65,21 @@ const std::string   Client::getUsername() {
 const std::string   Client::getHostname() {
     return (_hostname);
 }
+
 const std::string   Client::getServername() {
     return (_servername);
 }
+
 const std::string   Client::getRealname() {
     return (_realname);
 }
 
-const struct pollfd   *Client::getPfd() {
-    return (_pfd);
-}
-
 const std::string   Client::getBuffer() {
     return (_recv_buffer);
+}
+
+const struct pollfd   *Client::getPfd() {
+    return (_pfd);
 }
 
 bool  Client::getStatePass() {
@@ -95,16 +97,16 @@ bool Client::getStateHasUser() {
     return (_has_user);
 }
 
-void    Client::buildPrefix() {
-    prefix = _nick + "!" + _username + "@" + _hostname;
-}
-
 void Client::appendBuffer(std::string buf) {
     _recv_buffer += buf;
 }
 
 void Client::clearBuffer() {
     _recv_buffer.clear();
+}
+
+void    Client::buildPrefix() {
+    prefix = _nick + "!" + _username + "@" + _hostname;
 }
 
 bool is_in_charset(int carac, const std::string charset)
@@ -114,6 +116,7 @@ bool is_in_charset(int carac, const std::string charset)
             return true;
     return false;
 }
+
 bool isNickInUse(const std::string nickname, int client_fd, std::vector<Client *> clients)
 {
     std::vector<Client *>::iterator it = clients.begin();

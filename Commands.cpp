@@ -157,7 +157,7 @@ void    Server::cmdJoin(Client *client, std::vector<std::string> params)
 
 void    Server::cmdKick(Client *client, std::vector<std::string> params)
 {
-    if (params.size() < 2) {
+    if (params.size() < 1) {
         sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "KICK"), "Not enough parameters"));
         return ;
     }
@@ -179,7 +179,7 @@ void    Server::cmdKick(Client *client, std::vector<std::string> params)
         return ;
     }
     std::string message = params[1];
-    if (!params[2].empty())
+    if (params.size() < 2)
         message += " :" + params[2];
     sendToChan(channel, buildMessage(client->prefix, "KICK", std::vector<std::string>(1, channel->getName()), message), NULL);
     std::vector<Client *>::iterator it = channel->_users.begin();

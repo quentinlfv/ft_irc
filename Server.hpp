@@ -21,10 +21,7 @@
 #include "Client.hpp"
 #include "utils.hpp"
 
-<<<<<<< HEAD
-=======
 #define IRC "ircserver"
->>>>>>> 6c91713 (fixed mode + clean code)
 #define RPL_WELCOME "001"
 #define RPL_YOURHOST "002"
 #define RPL_CREATED "003"
@@ -35,11 +32,7 @@
 #define RPL_WHOISIDLE "317"
 #define RPL_ENDOFWHOIS "318"
 #define RPL_WHOISCHANNELS "319"
-<<<<<<< HEAD
-#define RPL_CHANNELMODEIS  "324"
-=======
 #define RPL_CHANNELMODEIS "324"
->>>>>>> 6c91713 (fixed mode + clean code)
 #define RPL_NOTOPIC "331" 
 #define RPL_TOPIC "332"
 #define RPL_INVITING "341"
@@ -50,15 +43,10 @@
 #define ERR_NOSUCHNICK "401"
 #define ERR_NOSUCHSERVER "402"
 #define ERR_NOSUCHCHANNEL "403"
-<<<<<<< HEAD
-#define ERR_TOOMANYCHANNELS "405"
-#define ERR_TOOMANYTARGETS "407"
-=======
 #define ERR_CANNOTSENDTOCHAN "404"
 #define ERR_TOOMANYCHANNELS "405"
 #define ERR_TOOMANYTARGETS "407"
 #define ERR_NOORIGIN "409"
->>>>>>> 6c91713 (fixed mode + clean code)
 #define ERR_NORECIPIENT "411"
 #define ERR_NOTEXTTOSEND "412"
 #define ERR_UNKNOWNCOMMAND "421"
@@ -76,17 +64,11 @@
 #define ERR_UNKNOWNMODE "472"
 #define ERR_INVITEONLYCHAN "473"
 #define ERR_BADCHANNELKEY "475"
-<<<<<<< HEAD
-#define ERR_NOPRIVILEGES "481"
-#define ERR_CHANOPRIVSNEEDED "482"
-#define ERR_CANTKILLSERVER "483"
-=======
 #define ERR_BADCHANNELMASK "476"
 #define ERR_NOPRIVILEGES "481"
 #define ERR_CHANOPRIVSNEEDED "482"
 #define ERR_CANTKILLSERVER "483"
 #define ERR_NOOPERHOST "491"
->>>>>>> 6c91713 (fixed mode + clean code)
 #define ERR_UMODEUNKNOWNFLAG "501"
 #define ERR_USERSDONTMATCH "502"
 
@@ -103,11 +85,7 @@ typedef struct Message
 class Server
 {
     public :
-<<<<<<< HEAD
-        Server(std::string port, std::string   password);
-=======
         Server(std::string port, std::string password);
->>>>>>> 6c91713 (fixed mode + clean code)
         ~Server();
 
         const char *inet_ntop2(void *addr, char *buf, size_t size);
@@ -134,15 +112,6 @@ class Server
         void    cmdKick(Client *client, std::vector<std::string> params);
         void    cmdInvite(Client *client, std::vector<std::string> params);
         void    cmdTopic(Client *client, std::vector<std::string> params);
-<<<<<<< HEAD
-        void    cmdMode(Client *client, std::vector<std::string> params);
-
-        void    sendReplyFromServer(Client *client, std::string code, std::vector<std::string> params, std::string msg);
-        void    sendReplyFromClient(Client *sender, Client *receiver, std::string command, std::string target, std::string message);
-        void    removeClient(Client *client);
-        void    sendJoinToChan(Client *client, Channel *channel);
-        void    sendToChan(Client *client, Channel *channel, std::string command, std::string message);
-=======
         void    cmdOper(Client *client, std::vector<std::string> params);
         void    cmdQuit(Client *client, std::vector<std::string> params);
         void    cmdPart(Client *client, std::vector<std::string> params);
@@ -161,17 +130,13 @@ class Server
         void    removeClient(Client *client);
         void    sendToChan(Channel *channel, std::string message, Client *exclude);
         void    sendToClient(Client *client, std::string message);
->>>>>>> 6c91713 (fixed mode + clean code)
         Channel    *createChannel(Client *client, const std::string name);
         Channel     *findChannel(const std::string name);
         Client *findClient(std::vector<Client *> array, std::string name);
         void    sendUsersInChannel(Client *client, Channel *channel);
-<<<<<<< HEAD
-=======
         void    broadcastNewNick(Client *client, std::string oldnick, std::string newnick);
         void    broadcast(Client *client, std::string message, std::string exclude);
 
->>>>>>> 6c91713 (fixed mode + clean code)
 
         int listener;
         int fd_size;
@@ -184,20 +149,10 @@ class Server
 
     private :
         std::string _name;
-<<<<<<< HEAD
-        std::string _server_password;
-        std::string _port;
-};
-
-std::vector<Message> parseMessage(std::string data);
-bool is_digit(const char *av);
-bool nickname_in_list(const std::string nickname, std::vector<Client *> clients);
-=======
         std::string _port;
         std::string _server_password;
 };
 
 std::vector<Message> parseMessage(std::string data);
->>>>>>> 6c91713 (fixed mode + clean code)
 
 #endif

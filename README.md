@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# ft_irc
-=======
 *This project has been created as part of the 42 curriculum by axbaudri, quelefev, linehrha.*
  
 # ft_irc
@@ -72,4 +69,3 @@ irssi -c 127.0.0.1 -p 6667 -n <nickname> -w <password>
 - [RFC 2812 — IRC Client Protocol](https://datatracker.ietf.org/doc/html/rfc2812)
 - [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) loop
  
->>>>>>> 6c91713 (fixed mode + clean code)

@@ -65,28 +65,19 @@ const std::string   Client::getUsername() {
 const std::string   Client::getHostname() {
     return (_hostname);
 }
-<<<<<<< HEAD
-const std::string   Client::getServername() {
-    return (_servername);
-}
-=======
 
 const std::string   Client::getServername() {
     return (_servername);
 }
 
->>>>>>> 6c91713 (fixed mode + clean code)
 const std::string   Client::getRealname() {
     return (_realname);
 }
 
-<<<<<<< HEAD
-=======
 const std::string   Client::getBuffer() {
     return (_recv_buffer);
 }
 
->>>>>>> 6c91713 (fixed mode + clean code)
 const struct pollfd   *Client::getPfd() {
     return (_pfd);
 }
@@ -106,8 +97,6 @@ bool Client::getStateHasUser() {
     return (_has_user);
 }
 
-<<<<<<< HEAD
-=======
 void Client::appendBuffer(std::string buf) {
     _recv_buffer += buf;
 }
@@ -120,7 +109,6 @@ void    Client::buildPrefix() {
     prefix = _nick + "!" + _username + "@" + _hostname;
 }
 
->>>>>>> 6c91713 (fixed mode + clean code)
 bool is_in_charset(int carac, const std::string charset)
 {
     for (size_t i = 0; i < charset.size(); i++)
@@ -128,10 +116,7 @@ bool is_in_charset(int carac, const std::string charset)
             return true;
     return false;
 }
-<<<<<<< HEAD
-=======
 
->>>>>>> 6c91713 (fixed mode + clean code)
 bool isNickInUse(const std::string nickname, int client_fd, std::vector<Client *> clients)
 {
     std::vector<Client *>::iterator it = clients.begin();
@@ -149,14 +134,6 @@ bool isNickValid(const std::string nickname)
     if (!nickname[0] || is_in_charset(nickname[0], "$:#&%+~") || nickname.size() > 9) {
         return false;
     }
-<<<<<<< HEAD
-
-    for (size_t i = 0; i < nickname.size(); i++)
-        if (is_in_charset(nickname[i], " ,*?!@"))
-            return false;
-    return true;
-}
-=======
     if (!isalpha(nickname[0]))
         return false;
     for (size_t i = 0; i < nickname.size(); i++)
@@ -164,4 +141,3 @@ bool isNickValid(const std::string nickname)
             return false;
     return true;
 }
->>>>>>> 6c91713 (fixed mode + clean code)

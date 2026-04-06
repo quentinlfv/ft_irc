@@ -16,21 +16,14 @@ LIB_DIR		= ./lib
 BUILD_DIR	= ./build
 
 CC			= c++
-<<<<<<< HEAD
-CFLAGS		= -g -Wall -Werror -Wextra -std=c++98
-=======
 CFLAGS		= -g -Wall -Werror -Wextra -MMD -MP -std=c++98
->>>>>>> 6c91713 (fixed mode + clean code)
 INCLUDE_OBJ	= ${addprefix -I,${LIBS_DIR}}
 INCLUDE_SRC	= ${addprefix -L,${LIBS_DIR}}
 
 SRC			= ${addprefix ${BUILD_DIR}/,${SRCS}}
 LIBS_DIR	= ${addprefix ${LIB_DIR}/,${LIBS}}
 OBJ			= ${SRC:.cpp=.o}
-<<<<<<< HEAD
-=======
 DPS			= ${SRC:.o=.d}
->>>>>>> 6c91713 (fixed mode + clean code)
 UNAME_S		= $(shell uname -s)
 
 all: ${NAME}
@@ -56,9 +49,6 @@ fclean: clean
 
 re: fclean all
 
-<<<<<<< HEAD
-=======
 -include $(DPS)
 
->>>>>>> 6c91713 (fixed mode + clean code)
 .PHONY: clean fclean re archive

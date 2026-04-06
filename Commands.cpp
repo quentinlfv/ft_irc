@@ -2,10 +2,6 @@
 
 //Send by client on first connexion, ignore it
 void    Server::cmdCap(Client *client, std::vector<std::string> params) {
-    if (!client->getStateRegister()) {
-        sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
-        return ;
-    }
     if (params.size() > 0 && params[0] == "LS") {
         std::string reply = ":ircserver CAP * LS :\r\n";
         send(client->getFd(), reply.c_str(), reply.size(), 0);
@@ -333,35 +329,6 @@ void    Server::cmdOper(Client *client, std::vector<std::string> params)
     std::cout << "operator.size() = " << chan->_operator.size() << std::endl;
     sendToClient(findClient(clients, client->getNick()), buildMessage(IRC, RPL_YOUROPER, std::vector<std::string>(1, params[0]), "Your are now operator"));
 }
-
-/*void    Server::cmdQuit(Client *client, std::vector<std::string> params)
-{
-    if (!client->getStateRegister()) {
-        sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
-        return ;
-    }
-    if (params.size() < 1) {
-        sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "QUIT"), "Not enough parameters"));
-        return ;
-    }
-    std::string reason = params[0];
-    for (size_t i = 1; i < params.size(); i++)
-    {
-        if (i < params.size())
-            reason += " ";
-        reason += params[i];
-    }
-    std::string reply = client->getNick() + " quit the server for this reason :" + reason;
-    std::vector<Client *>::iterator it = clients.begin();
-    for (it = clients.begin(); it != clients.end(); it++)
-    {
-        if (*it == client)
-            send(client->getFd(), "Bye", 3, 0);
-        else
-            send((*it)->getFd(), reply.c_str(), reply.size(), 0);
-    }
-    removeClient(client);
-}*/
 
 void    Server::cmdQuit(Client *client, std::vector<std::string> params)
 {

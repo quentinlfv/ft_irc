@@ -2,6 +2,12 @@
 
 Server::Server(std::string port, std::string password): _name("ircserver"), _port(port), _server_password(password) {
 
+    // Set up and get a listening socket
+    listener = get_listener_socket();
+    if (listener == -1) {
+        std::cerr << "error getting listening socket" << std::endl;
+        exit(1);
+    }
    _commands["PASS"] = &Server::cmdPass;
    _commands["NICK"] = &Server::cmdNick;
    _commands["USER"] = &Server::cmdUser;
@@ -23,14 +29,6 @@ Server::Server(std::string port, std::string password): _name("ircserver"), _por
     fd_size = 5;
     fd_count = 0;
     pfds = new pollfd[fd_size];
-
-    // Set up and get a listening socket
-    listener = get_listener_socket();
-
-    if (listener == -1) {
-        std::cerr << "error getting listening socket" << std::endl;
-        exit(1);
-    }
 
     // Add the listener to set;
     // Report ready to read on incoming connection
@@ -88,7 +86,7 @@ int Server::get_listener_socket(void)
     hints.ai_flags = AI_PASSIVE;
     if ((rv = getaddrinfo(NULL, _port.c_str(), &hints, &ai)) != 0) {
         fprintf(stderr, "pollserver: %s\n", gai_strerror(rv));
-        exit(1);
+        return -1;
     }
     for(p = ai; p != NULL; p = p->ai_next) {
         listener = socket(p->ai_family, p->ai_socktype,
@@ -107,11 +105,13 @@ int Server::get_listener_socket(void)
     }
     // If we got here, it means we didn't get bound
     if (p == NULL) {
+        freeaddrinfo(ai);
         return -1;
     }
     freeaddrinfo(ai); // All done with this
                       // Listen
     if (listen(listener, 10) == -1) {
+        close(listener);
         return -1;
     }
     return listener;
@@ -312,17 +312,14 @@ std::vector<Message>parseMessage(std::string data)
     for (size_t i = 0; i < messages.size(); i++)
     {
         std::string msg = messages[i].raw;
-        // std::cout << "RAW > " << msg << std::endl;
         std::string trailing;
         pos = msg.find(" :");
         if (pos != std::string::npos) {
             trailing = msg.substr(pos + 2);
             msg = msg.substr(0, pos);
-            // std::cout << "TRAILING > " << trailing << std::endl;
         }
         pos = msg.find(" ");
         messages[i].command = msg.substr(0, pos);
-        // std::cout << "COMMAND > " << messages[i].command << std::endl;
         msg.erase(0, pos + 1);
         
         std::stringstream ss(msg);

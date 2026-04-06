@@ -4,12 +4,10 @@
 void    Server::cmdCap(Client *client, std::vector<std::string> params) {
     (void)client;
     (void)params;
-    std::cout << "CAP command called" << std::endl;
 }
 
 //Set Nickname
 void    Server::cmdNick(Client *client, std::vector<std::string> params) {
-    std::cout << "NICK command called" << std::endl;
     if (!isNickValid(params[0])) {
         std::cout << "NICK is not valid" << std::endl;
         sendToClient(client, buildMessage(IRC, ERR_ERRONUSNICKNAME, params, "Erroneous Nickname"));
@@ -29,7 +27,6 @@ void    Server::cmdNick(Client *client, std::vector<std::string> params) {
 
 //See if it match with server password 
 void    Server::cmdPass(Client *client, std::vector<std::string> params) {
-    std::cout << "PASS command called" << std::endl;
     if (this->_server_password == params[0])
         client->setStatePass(true);
     else {
@@ -44,7 +41,6 @@ void    Server::cmdUser(Client *client, std::vector<std::string> params) {
     client->setServername(params[2]);
     client->setRealname(params[3]);
     client->setStateHasUser(true);
-    std::cout << "USER command called" << std::endl;
 }
 
 //If client send PING answer with PONG
@@ -54,12 +50,10 @@ void    Server::cmdPing(Client *client, std::vector<std::string> params) {
         return ;
     }
     sendToClient(client, buildMessage(IRC, "PONG", std::vector<std::string>(), params[0]));
-    std::cout << "PING command called" << std::endl;
 }
 
 //
 void    Server::cmdPong(Client *client, std::vector<std::string> params) {
-    std::cout << "PONG command called" << std::endl;
     (void)params;
     (void)client;
 }
@@ -241,7 +235,6 @@ void    Server::cmdInvite(Client *client, std::vector<std::string> params)
 
 void    Server::cmdTopic(Client *client, std::vector<std::string> params)
 {
-    // A AJOUTER restriction +t
     if (params.empty()) {
         sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "TOPIC"), "Not enough parameters"));
         return;

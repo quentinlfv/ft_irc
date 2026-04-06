@@ -19,7 +19,6 @@
 #define PORT "6667"
 #include "Channel.hpp"
 #include "Client.hpp"
-#include "utils.hpp"
 
 #define IRC "ircserver"
 #define RPL_WELCOME "001"

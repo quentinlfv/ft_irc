@@ -2,7 +2,6 @@ NAME		= ircserv
 SRCS		= main.cpp \
 			Server.cpp \
 			Client.cpp \
-			utils.cpp \
 			Channel.cpp \
 			Commands.cpp \
 			Mode.cpp

@@ -53,16 +53,12 @@ void    Server::cmdMode(Client *client, std::vector<std::string> params)
             channel->inviteOnly = adding;
             std::vector<std::string> tmp; tmp.push_back(channel->getName()); tmp.push_back((adding ? "+i" : "-i"));
             sendToChan(channel, buildMessage(client->prefix, "MODE", tmp, ""), NULL);
-            // sendToChan(client, channel, "MODE",
-            //     channel->getName() + " " + (adding ? "+i" : "-i"));
         }
         else if (c == 't')
         {
             channel->topicRestricted = adding;
             std::vector<std::string> tmp; tmp.push_back(channel->getName()); tmp.push_back(adding ? "+t" : "-t");
             sendToChan(channel, buildMessage(client->prefix, "MODE", tmp, ""), NULL);
-            // sendToChan(client, channel, "MODE",
-                // channel->getName() + " " + (adding ? "+t" : "-t"));
         }
         else if (c == 'k')
         {
@@ -79,16 +75,12 @@ void    Server::cmdMode(Client *client, std::vector<std::string> params)
                 tmp.push_back("+k");
                 tmp.push_back(channel->key);
                 sendToChan(channel, buildMessage(client->prefix, "MODE", tmp, ""), NULL);
-                // sendToChan(client, channel, "MODE",
-                //     channel->getName() + " +k " + channel->key);
             }
             else
             {
                 channel->key = "";
                 std::vector<std::string> tmp; tmp.push_back(channel->getName()); tmp.push_back("-k");
                 sendToChan(channel, buildMessage(client->prefix, "MODE", tmp, ""), NULL);
-                // sendToChan(client, channel, "MODE",
-                    // channel->getName() + " -k");
             }
         }
         else if (c == 'o')
@@ -125,8 +117,6 @@ void    Server::cmdMode(Client *client, std::vector<std::string> params)
             tmp.push_back((adding ? " +o " : " -o "));
             tmp.push_back(target_nick);
             sendToChan(channel, buildMessage(client->prefix, "MODE", tmp, ""), NULL);
-            // sendToChan(client, channel, "MODE",
-                // channel->getName() + (adding ? " +o " : " -o ") + target_nick);
         }
         else if (c == 'l')
         {
@@ -145,16 +135,12 @@ void    Server::cmdMode(Client *client, std::vector<std::string> params)
                 tmp.push_back("+l");
                 tmp.push_back(oss.str());
                 sendToChan(channel, buildMessage(client->prefix, "MODE", tmp, ""), NULL);
-                // sendToChan(client, channel, "MODE",
-                    // channel->getName() + " +l " + oss.str());
             }
             else
             {
                 channel->userLimit = 0;
                 std::vector<std::string> tmp; tmp.push_back(channel->getName()); tmp.push_back("-l");
                 sendToChan(channel, buildMessage(client->prefix, "MODE", tmp, ""), NULL);
-                // sendToChan(client, channel, "MODE",
-                    // channel->getName() + " -l");
             }
         }
         else

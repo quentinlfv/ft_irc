@@ -263,20 +263,9 @@ void Server::handle_client_data(int listener, int *fd_count,
         }
 
 
-        // std::cout << "pollserver: recv from fd " << sender_fd << ":" << buf << std::endl;
         printf("pollserver: recv from fd %d: %.*s", sender_fd,
                 nbytes, buf);
-    //     // Send to everyone!
-    //     for(int j = 0; j < *fd_count; j++) {
-    //         int dest_fd = pfds[j].fd;
 
-    //         if (dest_fd != listener && dest_fd != sender_fd) {
-    //         // Except the listener and ourselves
-    //             if (send(dest_fd, buf, nbytes, 0) == -1) {
-    //                 perror("send");
-    //             }
-    //         }
-    //     }
             (void)listener;
     }
 }
@@ -323,17 +312,14 @@ std::vector<Message>parseMessage(std::string data)
     for (size_t i = 0; i < messages.size(); i++)
     {
         std::string msg = messages[i].raw;
-        // std::cout << "RAW > " << msg << std::endl;
         std::string trailing;
         pos = msg.find(" :");
         if (pos != std::string::npos) {
             trailing = msg.substr(pos + 2);
             msg = msg.substr(0, pos);
-            // std::cout << "TRAILING > " << trailing << std::endl;
         }
         pos = msg.find(" ");
         messages[i].command = msg.substr(0, pos);
-        // std::cout << "COMMAND > " << messages[i].command << std::endl;
         msg.erase(0, pos + 1);
         
         std::stringstream ss(msg);

@@ -12,12 +12,10 @@ void    Server::cmdCap(Client *client, std::vector<std::string> params) {
     } else if (params.size() > 0 && params[0] == "END") {
         // rien à faire
     }
-    std::cout << "CAP command called" << std::endl;
 }
 
 //Set Nickname
 void    Server::cmdNick(Client *client, std::vector<std::string> params) {
-    std::cout << "NICK command called" << std::endl;
     if (!isNickValid(params[0])) {
         std::cerr << "NICK is not valid" << std::endl;
         sendToClient(client, buildMessage(IRC, ERR_ERRONUSNICKNAME, params, "Erroneous Nickname"));
@@ -37,7 +35,6 @@ void    Server::cmdNick(Client *client, std::vector<std::string> params) {
 
 //See if it match with server password 
 void    Server::cmdPass(Client *client, std::vector<std::string> params) {
-    std::cout << "PASS command called" << std::endl;
     if (this->_server_password == params[0])
         client->setStatePass(true);
     else
@@ -55,7 +52,6 @@ void    Server::cmdUser(Client *client, std::vector<std::string> params) {
     client->setServername(params[2]);
     client->setRealname(params[3]);
     client->setStateHasUser(true);
-    std::cout << "USER command called" << std::endl;
 }
 
 //If client send PING answer with PONG
@@ -65,12 +61,10 @@ void    Server::cmdPing(Client *client, std::vector<std::string> params) {
         return ;
     }
     sendToClient(client, buildMessage(IRC, "PONG", std::vector<std::string>(), params[0]));
-    std::cout << "PING command called" << std::endl;
 }
 
 //
 void    Server::cmdPong(Client *client, std::vector<std::string> params) {
-    std::cout << "PONG command called" << std::endl;
     (void)params;
     (void)client;
 }
@@ -149,7 +143,6 @@ void    Server::cmdJoin(Client *client, std::vector<std::string> params)
         sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
         return ;
     }
-    std::cout << "JOIN command called" << std::endl;
     if (!isChannelNameValid(params[0])) {
         std::vector<std::string> tmp; tmp.push_back(client->getNick()); tmp.push_back(params[0]);
         sendToClient(client, buildMessage(IRC, ERR_BADCHANNELMASK, tmp, "Bad Channel Mask"));
@@ -193,7 +186,7 @@ void    Server::cmdKick(Client *client, std::vector<std::string> params)
         sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
         return ;
     }
-    if (params.size() < 2) {
+    if (params.size() < 1) {
         sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "KICK"), "Not enough parameters"));
         return ;
     }
@@ -215,7 +208,7 @@ void    Server::cmdKick(Client *client, std::vector<std::string> params)
         return ;
     }
     std::string message = params[1];
-    if (!params[2].empty())
+    if (params.size() < 2)
         message += " :" + params[2];
     sendToChan(channel, buildMessage(client->prefix, "KICK", std::vector<std::string>(1, channel->getName()), message), NULL);
     std::vector<Client *>::iterator it = channel->_users.begin();
@@ -279,7 +272,6 @@ void    Server::cmdTopic(Client *client, std::vector<std::string> params)
         sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
         return ;
     }
-    // A AJOUTER restriction +t
     if (params.empty()) {
         sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "TOPIC"), "Not enough parameters"));
         return;
@@ -333,35 +325,6 @@ void    Server::cmdOper(Client *client, std::vector<std::string> params)
     std::cout << "operator.size() = " << chan->_operator.size() << std::endl;
     sendToClient(findClient(clients, client->getNick()), buildMessage(IRC, RPL_YOUROPER, std::vector<std::string>(1, params[0]), "Your are now operator"));
 }
-
-/*void    Server::cmdQuit(Client *client, std::vector<std::string> params)
-{
-    if (!client->getStateRegister()) {
-        sendToClient(client, buildMessage(IRC, ERR_NOTREGISTERED, std::vector<std::string>(1, client->getNick()), "You are not registered"));
-        return ;
-    }
-    if (params.size() < 1) {
-        sendToClient(client, buildMessage(IRC, ERR_NEEDMOREPARAMS, std::vector<std::string>(1, "QUIT"), "Not enough parameters"));
-        return ;
-    }
-    std::string reason = params[0];
-    for (size_t i = 1; i < params.size(); i++)
-    {
-        if (i < params.size())
-            reason += " ";
-        reason += params[i];
-    }
-    std::string reply = client->getNick() + " quit the server for this reason :" + reason;
-    std::vector<Client *>::iterator it = clients.begin();
-    for (it = clients.begin(); it != clients.end(); it++)
-    {
-        if (*it == client)
-            send(client->getFd(), "Bye", 3, 0);
-        else
-            send((*it)->getFd(), reply.c_str(), reply.size(), 0);
-    }
-    removeClient(client);
-}*/
 
 void    Server::cmdQuit(Client *client, std::vector<std::string> params)
 {

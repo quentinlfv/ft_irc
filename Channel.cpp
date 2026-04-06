@@ -1,5 +1,6 @@
 #include "Channel.hpp"
 
+<<<<<<< HEAD
 Channel::Channel(std::string name) : topic(""), inviteOnly(false), topicRestricted(false), key(""), userLimit(0), _name(name)
 {
     if (!valid_channel_name(_name))
@@ -58,6 +59,17 @@ std::string Channel::getName() const
         return;
 }*/
 
+=======
+Channel::Channel(std::string name) : 
+    topic(""), inviteOnly(false), topicRestricted(false), userLimit(0), _name(name) {}
+
+Channel::~Channel() {}
+
+std::string Channel::getName() const {
+    return _name;
+}
+
+>>>>>>> 6c91713 (fixed mode + clean code)
 bool Channel::is_in_list(const Client *client, std::vector<Client *> client_list)
 {
     std::vector<Client *>::iterator it = client_list.begin();
@@ -68,7 +80,11 @@ bool Channel::is_in_list(const Client *client, std::vector<Client *> client_list
     return false;
 }
 
+<<<<<<< HEAD
 void Channel::remove_from_channel(const Client *client)
+=======
+void Channel::removeFromChannel(const Client *client)
+>>>>>>> 6c91713 (fixed mode + clean code)
 {
     std::vector<Client *>::iterator it = _users.begin();
     std::vector<Client *>::iterator it2 = _operator.begin();
@@ -89,12 +105,20 @@ void Channel::remove_from_channel(const Client *client)
     }
 }
 
+<<<<<<< HEAD
 bool valid_channel_name(const std::string channel_name)
+=======
+bool isChannelNameValid(const std::string channel_name)
+>>>>>>> 6c91713 (fixed mode + clean code)
 {
     if (!is_in_charset(channel_name[0], "&#+!"))
         return false;
     for (size_t i = 1; i < channel_name.size(); i++)
+<<<<<<< HEAD
         if (channel_name[i] == ' ' || channel_name[i] == 7 || channel_name[i] == ',')
+=======
+        if (channel_name[i] == ' ' || channel_name[i] == 7 || channel_name[i] == ',' || channel_name[i] == ':' || i > 50)
+>>>>>>> 6c91713 (fixed mode + clean code)
             return false;
     return true;
 }

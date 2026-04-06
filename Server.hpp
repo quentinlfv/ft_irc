@@ -116,6 +116,14 @@ class Server
         void    cmdQuit(Client *client, std::vector<std::string> params);
         void    cmdPart(Client *client, std::vector<std::string> params);
         void    cmdMode(Client *client, std::vector<std::string> params);
+        void    modeStatus(Client *client, Channel *channel);
+        void    modeApply(Client *client, Channel *channel, std::vector<std::string> &params);
+        void    modeI(Client *client, Channel *channel, bool adding);
+        void    modeT(Client *client, Channel *channel, bool adding);
+        void    modeK(Client *client, Channel *channel, bool adding, std::vector<std::string> &params, int &arg_idx);
+        void    modeO(Client *client, Channel *channel, bool adding, std::vector<std::string> &params, int &arg_idx);
+        void    modeL(Client *client, Channel *channel, bool adding, std::vector<std::string> &params, int &arg_idx);
+        void    sendNeedMoreParams(Client *client);
 
         std::string buildMessage(std::string prefix, std::string command, std::vector<std::string> params, std::string trailing);
 

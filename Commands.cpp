@@ -31,6 +31,11 @@ void    Server::cmdNick(Client *client, std::vector<std::string> params) {
 
 //See if it match with server password 
 void    Server::cmdPass(Client *client, std::vector<std::string> params) {
+    if (client->getStateRegister() == true)
+    {
+        sendToClient(client, buildMessage(IRC, ERR_ALREADYREGISTERED, std::vector<std::string>(1, client->getNick()), "You are already registered"));
+        return ;
+    }
     if (this->_server_password == params[0])
         client->setStatePass(true);
     else
@@ -150,6 +155,8 @@ void    Server::cmdJoin(Client *client, std::vector<std::string> params)
     }
     else {
         channel = findChannel(params[0]);
+        if (findClient(channel->_users, client->getNick()))
+            return ;
         if (channel->inviteOnly && !findClient(channel->_invite, client->getNick())) {
             std::vector<std::string> tmp; tmp.push_back(client->getNick()); tmp.push_back(channel->getName());
             sendToClient(client, buildMessage(IRC, ERR_INVITEONLYCHAN, tmp, "Cannot join channel (+i)"));

@@ -104,6 +104,44 @@ void    Server::cmdNotice(Client *client, std::vector<std::string> params) {
         sendToChan(chan, buildMessage(client->prefix, "NOTICE", std::vector<std::string>(1, chan->getName()), params[1]), client);
 }
 
+
+void    Server::cmdWho(Client *client, std::vector<std::string> params) {
+    if (params.size() < 1)
+        return ;
+    Channel *chan = findChannel(params[0]);
+    if (chan) {
+        for (size_t i = 0; i < chan->_users.size(); i++) {
+            Client *user = chan->_users[i];
+            std::vector<std::string> tmp;
+            tmp.push_back(client->getNick());
+            tmp.push_back(chan->getName());
+            tmp.push_back(user->getUsername());
+            tmp.push_back(user->getHostname());
+            tmp.push_back(user->getServername());
+            tmp.push_back(user->getNick());
+            tmp.push_back("H");
+            sendToClient(client, buildMessage(IRC, RPL_WHOREPLY, tmp, "0 " + user->getRealname()));
+        }
+        sendToClient(client, buildMessage(IRC, RPL_ENDOFWHO, std::vector<std::string>(1, chan->getName()), "End of WHO list"));
+        return ;
+    }
+    Client *user = findClient(clients, params[0]);
+    if (user) {
+        std::vector<std::string> tmp;
+        tmp.push_back(client->getNick());
+        tmp.push_back("*");
+        tmp.push_back(user->getUsername());
+        tmp.push_back(user->getHostname());
+        tmp.push_back(user->getServername());
+        tmp.push_back(user->getNick());
+        tmp.push_back("H");
+        sendToClient(client, buildMessage(IRC, RPL_WHOREPLY, tmp, "0 " + user->getRealname()));
+        sendToClient(client, buildMessage(IRC, RPL_ENDOFWHO, std::vector<std::string>(1, user->getNick()), "End of WHO list"));
+        return ;
+    }
+    sendToClient(client, buildMessage(IRC, RPL_ENDOFWHO, std::vector<std::string>(1, params[0]), "End of WHO list"));
+}
+
 // WHOIS cmd need to be answered with RPL_WHOISUSER, RPL_WHOISSERVER and RPL_ENDOFWHOIS
 void    Server::cmdWhoIs(Client *client, std::vector<std::string> params) {
 

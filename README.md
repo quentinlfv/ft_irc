@@ -67,5 +67,5 @@ irssi -c 127.0.0.1 -p 6667 -n <nickname> -w <password>
 ### IRC Protocol
 - [RFC 1459 — Internet Relay Chat Protocol](https://datatracker.ietf.org/doc/html/rfc1459)
 - [RFC 2812 — IRC Client Protocol](https://datatracker.ietf.org/doc/html/rfc2812)
-- [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) loop
+- [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) 
  

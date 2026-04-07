@@ -28,6 +28,7 @@
 #define RPL_WHOISUSER "311"
 #define RPL_WHOISSERVER "312"
 #define RPL_WHOISOPERATOR "313"
+#define RPL_ENDOFWHO "315"
 #define RPL_WHOISIDLE "317"
 #define RPL_ENDOFWHOIS "318"
 #define RPL_WHOISCHANNELS "319"
@@ -35,6 +36,7 @@
 #define RPL_NOTOPIC "331" 
 #define RPL_TOPIC "332"
 #define RPL_INVITING "341"
+#define RPL_WHOREPLY "352"
 #define RPL_NAMREPLY "353"
 #define RPL_ENDOFNAMES "366"
 #define RPL_YOUROPER "381"
@@ -115,6 +117,7 @@ class Server
         void    cmdQuit(Client *client, std::vector<std::string> params);
         void    cmdPart(Client *client, std::vector<std::string> params);
         void    cmdMode(Client *client, std::vector<std::string> params);
+        void    cmdWho(Client *client, std::vector<std::string> params);
         void    modeStatus(Client *client, Channel *channel);
         void    modeApply(Client *client, Channel *channel, std::vector<std::string> &params);
         void    modeI(Client *client, Channel *channel, bool adding);
